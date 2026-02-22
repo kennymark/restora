@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
 import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Badge } from '@/components/ui/badge'
@@ -226,17 +227,11 @@ export default function RestoraNotifiers({
       <>
         <Head title='Notifiers' />
         {!selectedNotifierId ? (
-          <div className='flex h-full flex-col items-center justify-center space-y-4'>
-            <div className='rounded-full bg-muted p-4'>
-              <Bell className='h-8 w-8 text-muted-foreground' />
-            </div>
-            <div className='text-center'>
-              <h3 className='font-semibold text-lg'>Select a notifier</h3>
-              <p className='text-muted-foreground text-sm max-w-sm mt-1'>
-                Select a notifier from the sidebar to view its details, events, and settings.
-              </p>
-            </div>
-          </div>
+          <PaneEmptyState
+            icon={<Bell />}
+            title="Select a notifier"
+            description="Select a notifier from the sidebar to view its details, events, and settings."
+          />
         ) : (
           <div className='space-y-6 h-full flex flex-col'>
             <div className='flex items-center justify-between'>

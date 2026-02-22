@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
 import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
@@ -194,18 +195,11 @@ export default function RestoraDestinations({
           </div>
 
           {!selectedDestinationId ? (
-            <div className='flex h-full flex-col items-center justify-center space-y-4'>
-              <div className='rounded-full bg-muted p-4'>
-                <FolderOutput className='h-8 w-8 text-muted-foreground' />
-              </div>
-              <div className='text-center'>
-                <h3 className='font-semibold text-lg'>Select a destination</h3>
-                <p className='text-muted-foreground text-sm max-w-sm mt-1'>
-                  Select a storage destination from the sidebar to view its details and
-                  configuration.
-                </p>
-              </div>
-            </div>
+            <PaneEmptyState
+              icon={<FolderOutput />}
+              title="Select a destination"
+              description="Select a storage destination from the sidebar to view its details and configuration."
+            />
           ) : (
             <div className='space-y-6 h-full flex flex-col'>
               <div className='flex items-center justify-between'>

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
 import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { AddDatabaseModal } from '@/components/restora/add-database-modal'
 import { CreateBackupModal } from '@/components/restora/create-backup-modal'
@@ -146,15 +147,11 @@ export default function RestoraDatabases({
       <>
         <Head title='Databases' />
         {!selectedDatabaseId ? (
-          <div className="flex h-full flex-col items-center justify-center space-y-4">
-             <div className="rounded-full bg-muted p-4">
-                <Database className="h-8 w-8 text-muted-foreground" />
-             </div>
-             <div className="text-center">
-                 <h3 className="font-semibold text-lg">Select a database</h3>
-                 <p className="text-muted-foreground text-sm max-w-sm mt-1">Select a database from the sidebar to view its details, backups, and restore history.</p>
-             </div>
-          </div>
+          <PaneEmptyState
+            icon={<Database />}
+            title="Select a database"
+            description="Select a database from the sidebar to view its details, backups, and restore history."
+          />
         ) : (
           <div className='space-y-6 h-full flex flex-col'>
             {/* Header Section */}
