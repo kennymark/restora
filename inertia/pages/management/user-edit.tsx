@@ -8,13 +8,7 @@ import { Button } from '@/components/ui/button'
 import { AppCard } from '@/components/ui/app-card'
 import { FormField } from '@/components/ui/form_field'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 
 interface AdminUserEditProps extends SharedProps {
   targetUser: RawUser
@@ -78,17 +72,14 @@ export default function AdminUserEdit({ targetUser }: AdminUserEditProps) {
                 error={errors.role}
                 description={isEditingSelf ? 'You can’t change your own role.' : undefined}
                 className='md:col-span-2'>
-                <Select
+                <SimpleSelect
                   value={data.role}
-                  onValueChange={(value) => setData('role', value as 'admin')}
-                  disabled={isEditingSelf}>
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Select a role' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='admin'>Manager</SelectItem>
-                  </SelectContent>
-                </Select>
+                  options={[{ value: 'admin', label: 'Manager' }]}
+                  placeholder='Select a role'
+                  onChange={(value) => setData('role', value as 'admin')}
+                  disabled={isEditingSelf}
+                  className='w-full'
+                />
               </FormField>
             </div>
 

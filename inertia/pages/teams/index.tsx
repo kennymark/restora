@@ -17,13 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { HStack } from '@/components/ui/hstack'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 import { Stack } from '@/components/ui/stack'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -261,21 +255,13 @@ export default function TeamsIndex() {
             <div className='space-y-6'>
               <div className='space-y-2'>
                 <Label>Workspace</Label>
-                <Select
-                  itemToStringLabel={(teamId) => teams.find((t) => t.id === teamId)?.name ?? teamId}
+                <SimpleSelect
                   value={selectedTeamId}
-                  onValueChange={(value) => setSelectedTeamId(value ?? '')}>
-                  <SelectTrigger className='w-[220px] p-2' size='default'>
-                    <SelectValue placeholder='Select a workspace' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams.map((team) => (
-                      <SelectItem key={team.id} value={team.id}>
-                        {team.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={teams.map((t) => ({ value: t.id, label: t.name }))}
+                  placeholder='Select a workspace'
+                  onChange={(value) => setSelectedTeamId(value)}
+                  className='w-[220px] p-2'
+                />
               </div>
 
               {selectedTeam && (
@@ -324,7 +310,7 @@ export default function TeamsIndex() {
                         <div>
                           <div className='text-sm font-medium'>
                             Give access to all my workspaces
-                          </div>
+                          </div>npm
                           <div className='text-xs text-muted-foreground'>
                             If disabled, pick specific workspaces below.
                           </div>

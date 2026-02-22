@@ -9,7 +9,7 @@ import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 import type { ServerErrorResponse } from '@/lib/error'
 import { serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -139,20 +139,17 @@ export function AddDatabaseModal({
       <form onSubmit={formik.handleSubmit} className='grid gap-4'>
         <div className='grid gap-2'>
           <Label htmlFor='type'>Database Type</Label>
-          <Select
+          <SimpleSelect
             value={formik.values.type}
-            onValueChange={(val) => formik.setFieldValue('type', val)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="postgres">PostgreSQL</SelectItem>
-              <SelectItem value="mysql">MySQL</SelectItem>
-              <SelectItem value="mongodb">MongoDB</SelectItem>
-              <SelectItem value="redis">Redis</SelectItem>
-            </SelectContent>
-          </Select>
+            options={[
+              { value: 'postgres', label: 'PostgreSQL' },
+              { value: 'mysql', label: 'MySQL' },
+              { value: 'mongodb', label: 'MongoDB' },
+              { value: 'redis', label: 'Redis' },
+            ]}
+            placeholder='Select type'
+            onChange={(val) => formik.setFieldValue('type', val)}
+          />
         </div>
 
         <div className='grid gap-2'>

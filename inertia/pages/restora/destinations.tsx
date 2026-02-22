@@ -10,13 +10,7 @@ import { Button } from '@/components/ui/button'
 import { StatCard } from '@/components/ui/stat-card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
@@ -369,15 +363,14 @@ export default function RestoraDestinations({
           <div className='grid gap-4'>
             <div className='grid gap-2'>
               <Label>Provider</Label>
-              <Select value={provider} onValueChange={(v) => setProvider(v as 'local' | 's3')}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='local'>Local storage</SelectItem>
-                  <SelectItem value='s3'>S3-compatible storage</SelectItem>
-                </SelectContent>
-              </Select>
+              <SimpleSelect
+                value={provider}
+                options={[
+                  { value: 'local', label: 'Local storage' },
+                  { value: 's3', label: 'S3-compatible storage' },
+                ]}
+                onChange={(v) => setProvider(v as 'local' | 's3')}
+              />
             </div>
             <div className='grid gap-2'>
               <Label htmlFor='dest-name'>Name</Label>

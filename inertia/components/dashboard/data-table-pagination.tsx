@@ -1,12 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 
 export interface DataTablePaginationConfig {
   page: number
@@ -71,22 +65,12 @@ export function DataTablePagination({ pagination, dataLength }: DataTablePaginat
       <div className='flex items-center gap-2'>
         <span className='text-sm text-muted-foreground'>Rows per page:</span>
         {pagination.onPageSizeChange ? (
-          <Select
+          <SimpleSelect
             value={String(pagination.pageSize)}
-            onValueChange={(value) => {
-              pagination.onPageSizeChange?.(Number(value))
-            }}>
-            <SelectTrigger className='w-[70px]'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {pageSizeOptions.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
+            onChange={(value) => pagination.onPageSizeChange?.(Number(value))}
+            className='w-[70px]'
+          />
         ) : (
           <span className='text-sm font-medium'>{pagination.pageSize}</span>
         )}
