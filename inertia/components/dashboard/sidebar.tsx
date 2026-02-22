@@ -349,7 +349,10 @@ export function Sidebar({ children }: SidebarProps) {
   )
 
   return (
-    <div className='flex h-screen overflow-hidden bg-background'>
+    <div
+      className='group flex h-screen overflow-hidden bg-background'
+      data-sidebar-open={isOpen}
+      data-sidebar-collapsed={!isOpen}>
       {/* Desktop Sidebar */}
       <aside
         className={cn(

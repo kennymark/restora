@@ -162,6 +162,24 @@ export default function RestoraDatabases({
   const [selectedDestinationId, setSelectedDestinationId] = useState<string>('')
   const [webhookEnabled, setWebhookEnabled] = useState(true)
 
+  const createBackupMutation = useMutation({
+    mutationFn: (payload: {
+      databaseId: string
+      destinationId: string
+      type: 'one_time' | 'scheduled'
+      scheduleCron?: string
+      webhookEnabled: boolean
+    }) => api.post<{ data: { backup: BackupRow } }>('/backups', payload),
+    onSuccess: () => {
+      toast.success('Backup created')
+      setCreateBackupOpen(false)
+      router.reload()
+    },
+    onError: (err: ServerErrorResponse) => {
+      toast.error(serverErrorResponder(err) ?? 'Failed to create backup')
+    },
+  })
+
   const [restoreOpen, setRestoreOpen] = useState(false)
   const [sourceType, setSourceType] = useState<'file' | 'backup'>('backup')
   const [selectedBackupId, setSelectedBackupId] = useState<string | undefined>()
@@ -201,24 +219,38 @@ export default function RestoraDatabases({
   return (
     <DashboardLayout>
       <Head title='Databases' />
-      <div className='space-y-6'>
-        <PageHeader
-          title='Databases'
-          description='Manage PostgreSQL connections. Select a database to view backups and restore.'
-        />
+      <div className='flex flex-col min-h-[calc(100vh-5rem)]'>
+        <div className='shrink-0 px-4 sm:px-6 pb-4'>
+          <PageHeader
+            title='Databases'
+            description='Manage PostgreSQL connections. Select a database to view backups and restore.'
+          />
+        </div>
 
-        <div className='grid gap-6 min-h-0 lg:grid-cols-[280px_1fr]'>
-          <div className='flex flex-col gap-1 rounded-lg border bg-muted/30 p-2'>
-            <Button
-              variant='ghost'
-              className='justify-start gap-2 font-normal'
-              onClick={() => setAddOpen(true)}>
-              <Plus className='h-4 w-4' />
-              Add Database
-            </Button>
-            <nav className='flex flex-col gap-0.5'>
+        <div className='flex flex-1 min-h-0 lg:-ml-4 sm:lg:-ml-6'>
+          <aside
+            className={cn(
+              'flex flex-col w-full border-b border-border bg-sidebar shrink-0',
+              'lg:fixed lg:top-16 lg:bottom-0 lg:left-64 lg:w-64 lg:border-b-0 lg:border-r lg:z-10',
+              'group-data-[sidebar-collapsed]:lg:!left-16',
+            )}
+            style={{
+              backgroundColor: 'var(--sidebar-background)',
+              color: 'var(--sidebar-foreground)',
+            }}>
+            <div className='border-b border-border p-2'>
+              <Button
+                variant='ghost'
+                size='sm'
+                className='w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-md px-2 py-1.5 text-[13px] font-normal'
+                onClick={() => setAddOpen(true)}>
+                <Plus className='h-4 w-4 shrink-0' />
+                Add Database
+              </Button>
+            </div>
+            <nav className='flex-1 min-h-0 overflow-y-auto p-2 space-y-0.5'>
               {databases.length === 0 ? (
-                <p className='px-3 py-6 text-center text-sm text-muted-foreground'>
+                <p className='px-2 py-6 text-center text-[13px] text-muted-foreground'>
                   No databases yet
                 </p>
               ) : (
@@ -231,10 +263,9 @@ export default function RestoraDatabases({
                       type='button'
                       onClick={() => handleSelectDatabase(d.id)}
                       className={cn(
-                        'flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors',
-                        isSelected
-                          ? 'bg-background text-foreground shadow-sm'
-                          : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+                        'w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-normal text-left transition-colors',
+                        'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                        isSelected && 'bg-primary/10 text-primary',
                       )}>
                       {isSelected ? (
                         <ChevronDown className='h-4 w-4 shrink-0' />
@@ -247,9 +278,13 @@ export default function RestoraDatabases({
                 })
               )}
             </nav>
-          </div>
+          </aside>
 
-          <div className='min-w-0'>
+          <div
+            className={cn(
+              'flex-1 min-w-0 pl-4 sm:pl-6 pr-4 sm:pr-6 pb-4 sm:pb-6',
+              'lg:ml-64 group-data-[sidebar-collapsed]:lg:ml-16',
+            )}>
             {!selectedDatabaseId ? (
               <AppCard>
                 <div className='flex flex-col items-center justify-center py-12 text-center text-muted-foreground'>
@@ -396,95 +431,95 @@ export default function RestoraDatabases({
         className='sm:max-w-xl'
       >
         <div className='grid gap-4'>
-            <div className='grid gap-2'>
-              <Label htmlFor='connectionUrl'>Database connection URL</Label>
-              <Input
-                id='connectionUrl'
-                placeholder='postgresql://username:password@host:5432/database'
-                value={connectionUrl}
-                onChange={(e) => setConnectionUrl(e.target.value)}
-                className='font-mono text-sm'
-              />
-              <p className='text-xs text-muted-foreground'>
-                Example: postgresql://user:password@localhost:5432/mydb
-              </p>
-            </div>
-            <div className='grid gap-2'>
-              <Label htmlFor='name'>Name (optional)</Label>
-              <Input
-                id='name'
-                placeholder='My production DB'
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div className='border-t pt-4'>
-              <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                className='mb-2 -ml-2'
-                onClick={() => setShowManualFields((v) => !v)}>
-                {showManualFields ? (
-                  <ChevronDown className='mr-2 h-4 w-4' />
-                ) : (
-                  <ChevronRight className='mr-2 h-4 w-4' />
-                )}
-                Or enter connection details manually
-              </Button>
-              {showManualFields && (
-                <div className='grid gap-4'>
-                  <div className='grid gap-2'>
-                    <Label htmlFor='host'>Host</Label>
-                    <Input
-                      id='host'
-                      placeholder='localhost'
-                      value={host}
-                      onChange={(e) => setHost(e.target.value)}
-                    />
-                  </div>
-                  <div className='grid gap-2'>
-                    <Label htmlFor='port'>Port</Label>
-                    <Input
-                      id='port'
-                      type='number'
-                      placeholder='5432'
-                      value={port}
-                      onChange={(e) => setPort(e.target.value)}
-                    />
-                  </div>
-                  <div className='grid gap-2'>
-                    <Label htmlFor='databaseName'>Database name</Label>
-                    <Input
-                      id='databaseName'
-                      placeholder='mydb'
-                      value={databaseName}
-                      onChange={(e) => setDatabaseName(e.target.value)}
-                    />
-                  </div>
-                  <div className='grid gap-2'>
-                    <Label htmlFor='username'>Username</Label>
-                    <Input
-                      id='username'
-                      placeholder='postgres'
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                    />
-                  </div>
-                  <div className='grid gap-2'>
-                    <Label htmlFor='password'>Password</Label>
-                    <Input
-                      id='password'
-                      type='password'
-                      placeholder='••••••••'
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='connectionUrl'>Database connection URL</Label>
+            <Input
+              id='connectionUrl'
+              placeholder='postgresql://username:password@host:5432/database'
+              value={connectionUrl}
+              onChange={(e) => setConnectionUrl(e.target.value)}
+              className='font-mono text-sm'
+            />
+            <p className='text-xs text-muted-foreground'>
+              Example: postgresql://user:password@localhost:5432/mydb
+            </p>
           </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='name'>Name (optional)</Label>
+            <Input
+              id='name'
+              placeholder='My production DB'
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className='border-t pt-4'>
+            <Button
+              type='button'
+              variant='ghost'
+              size='sm'
+              className='mb-2 -ml-2'
+              onClick={() => setShowManualFields((v) => !v)}>
+              {showManualFields ? (
+                <ChevronDown className='mr-2 h-4 w-4' />
+              ) : (
+                <ChevronRight className='mr-2 h-4 w-4' />
+              )}
+              Or enter connection details manually
+            </Button>
+            {showManualFields && (
+              <div className='grid gap-4'>
+                <div className='grid gap-2'>
+                  <Label htmlFor='host'>Host</Label>
+                  <Input
+                    id='host'
+                    placeholder='localhost'
+                    value={host}
+                    onChange={(e) => setHost(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='port'>Port</Label>
+                  <Input
+                    id='port'
+                    type='number'
+                    placeholder='5432'
+                    value={port}
+                    onChange={(e) => setPort(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='databaseName'>Database name</Label>
+                  <Input
+                    id='databaseName'
+                    placeholder='mydb'
+                    value={databaseName}
+                    onChange={(e) => setDatabaseName(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='username'>Username</Label>
+                  <Input
+                    id='username'
+                    placeholder='postgres'
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='password'>Password</Label>
+                  <Input
+                    id='password'
+                    type='password'
+                    placeholder='••••••••'
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </BaseModal>
 
       <BaseModal
@@ -494,66 +529,89 @@ export default function RestoraDatabases({
         description={`Backup for ${selectedDatabase?.name || selectedDatabase?.databaseName}. Select destination. Webhook notifications can be toggled.`}
         primaryText='Create'
         secondaryText='Cancel'
-        onPrimaryAction={() => setCreateBackupOpen(false)}
+        isLoading={createBackupMutation.isPending}
+        onPrimaryAction={() => {
+          if (!selectedDatabaseId) {
+            toast.error('Select a database first')
+            return
+          }
+          if (!selectedDestinationId) {
+            toast.error('Select a destination')
+            return
+          }
+          const scheduleCron =
+            backupType === 'scheduled' ? (schedulePreset || customCron || undefined) : undefined
+          if (backupType === 'scheduled' && !scheduleCron) {
+            toast.error('Select a schedule or enter a custom cron')
+            return
+          }
+          createBackupMutation.mutate({
+            databaseId: selectedDatabaseId,
+            destinationId: selectedDestinationId,
+            type: backupType,
+            scheduleCron,
+            webhookEnabled,
+          })
+        }}
         className='sm:max-w-md'
       >
         <div className='grid gap-4'>
           <div className='grid gap-2'>
             <Label>Type</Label>
-              <Select
-                value={backupType}
-                onValueChange={(v) => setBackupType(v as 'one_time' | 'scheduled')}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='one_time'>One-time</SelectItem>
-                  <SelectItem value='scheduled'>Scheduled</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {backupType === 'scheduled' && (
-              <>
-                <div className='grid gap-2'>
-                  <Label>Schedule</Label>
-                  <Select value={schedulePreset} onValueChange={(v) => setSchedulePreset(v ?? '')}>
-                    <SelectTrigger>
-                      <SelectValue placeholder='Predefined or custom' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {predefinedSchedules.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className='grid gap-2'>
-                  <Label>Custom cron (if not using preset)</Label>
-                  <Input
-                    placeholder='e.g. 0 6 * * *'
-                    value={customCron}
-                    onChange={(e) => setCustomCron(e.target.value)}
-                  />
-                </div>
-              </>
-            )}
-            <div className='grid gap-2'>
-              <Label>Destination</Label>
-              <Select value={selectedDestinationId} onValueChange={(v) => setSelectedDestinationId(v ?? '')}>
-                <SelectTrigger>
-                  <SelectValue placeholder='Select destination' />
-                </SelectTrigger>
-                <SelectContent>
-                  {destinations.map((d) => (
-                    <SelectItem key={d.id} value={d.id}>
-                      {d.name} ({d.provider})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select
+              value={backupType}
+              onValueChange={(v) => setBackupType(v as 'one_time' | 'scheduled')}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='one_time'>One-time</SelectItem>
+                <SelectItem value='scheduled'>Scheduled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {backupType === 'scheduled' && (
+            <>
+              <div className='grid gap-2'>
+                <Label>Schedule</Label>
+                <Select value={schedulePreset} onValueChange={(v) => setSchedulePreset(v ?? '')}>
+                  <SelectTrigger>
+                    <SelectValue placeholder='Predefined or custom' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {predefinedSchedules.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='grid gap-2'>
+                <Label>Custom cron (if not using preset)</Label>
+                <Input
+                  placeholder='e.g. 0 6 * * *'
+                  value={customCron}
+                  onChange={(e) => setCustomCron(e.target.value)}
+                />
+              </div>
+            </>
+          )}
+          <div className='grid gap-2'>
+            <Label>Destination</Label>
+            <Select value={selectedDestinationId} onValueChange={(v) => setSelectedDestinationId(v ?? '')}>
+              <SelectTrigger>
+                <SelectValue placeholder='Select destination' />
+              </SelectTrigger>
+              <SelectContent>
+                {destinations.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name} ({d.provider})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className='flex items-center justify-between'>
             <Label htmlFor='webhook'>Webhook notifications</Label>
             <Switch id='webhook' checked={webhookEnabled} onCheckedChange={setWebhookEnabled} />
@@ -572,54 +630,54 @@ export default function RestoraDatabases({
         className='sm:max-w-md'
       >
         <div className='grid gap-4'>
+          <div className='grid gap-2'>
+            <Label>Restore source</Label>
+            <Select
+              value={sourceType}
+              onValueChange={(v) => setSourceType(v as 'file' | 'backup')}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='file'>File</SelectItem>
+                <SelectItem value='backup'>Existing database backup</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {sourceType === 'file' && (
             <div className='grid gap-2'>
-              <Label>Restore source</Label>
-              <Select
-                value={sourceType}
-                onValueChange={(v) => setSourceType(v as 'file' | 'backup')}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='file'>File</SelectItem>
-                  <SelectItem value='backup'>Existing database backup</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label>Backup file</Label>
+              <label
+                className={cn(
+                  'border-2 border-dashed rounded-lg p-8 text-center text-muted-foreground cursor-pointer block',
+                  dragOver && 'border-primary bg-primary/5',
+                )}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setDragOver(true)
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  setDragOver(false)
+                }}>
+                <input type='file' className='sr-only' accept='.sql,.dump,.custom' />
+                Drop backup file here or click to browse
+              </label>
             </div>
-            {sourceType === 'file' && (
-              <div className='grid gap-2'>
-                <Label>Backup file</Label>
-                <label
-                  className={cn(
-                    'border-2 border-dashed rounded-lg p-8 text-center text-muted-foreground cursor-pointer block',
-                    dragOver && 'border-primary bg-primary/5',
-                  )}
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    setDragOver(true)
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    setDragOver(false)
-                  }}>
-                  <input type='file' className='sr-only' accept='.sql,.dump,.custom' />
-                  Drop backup file here or click to browse
-                </label>
-              </div>
-            )}
-            {sourceType === 'backup' && (
-              <div className='grid gap-2'>
-                <Label>Select backup (last 20)</Label>
-                <Combobox
-                  options={backupOptions}
-                  value={selectedBackupId}
-                  onValueChange={setSelectedBackupId}
-                  placeholder='Search backups...'
-                  searchPlaceholder='Search...'
-                />
-              </div>
-            )}
+          )}
+          {sourceType === 'backup' && (
+            <div className='grid gap-2'>
+              <Label>Select backup (last 20)</Label>
+              <Combobox
+                options={backupOptions}
+                value={selectedBackupId}
+                onValueChange={setSelectedBackupId}
+                placeholder='Search backups...'
+                searchPlaceholder='Search...'
+              />
+            </div>
+          )}
         </div>
       </BaseModal>
     </DashboardLayout>
