@@ -36,7 +36,12 @@ type SharedWorkspaceProps = {
   activeWorkspaceId?: string | null
 }
 
-export function WorkspaceSwitcher() {
+type WorkspaceSwitcherProps = {
+  /** When true, show only the workspace initial (icon) to match collapsed sidebar. */
+  collapsed?: boolean
+}
+
+export function WorkspaceSwitcher({ collapsed = false }: WorkspaceSwitcherProps) {
   const page = usePage()
   const queryClient = useQueryClient()
   const [workspaceName, setWorkspaceName] = useState('')
@@ -103,31 +108,38 @@ export function WorkspaceSwitcher() {
     }
   }
 
+  const trigger = (
+    <button
+      type='button'
+      className={cn(
+        'w-full rounded-md px-2 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors',
+        'flex items-center gap-2 text-left',
+        collapsed && 'justify-center px-2',
+      )}
+      disabled={switchMutation.isPending}
+      title={collapsed ? activeWorkspaceName : undefined}
+      aria-label={collapsed ? `Workspace: ${activeWorkspaceName}` : undefined}>
+      <div className='flex h-6 w-6 items-center justify-center rounded bg-primary/10 text-primary text-xs font-semibold shrink-0'>
+        {activeWorkspaceName.charAt(0).toUpperCase()}
+      </div>
+      {!collapsed && (
+        <>
+          <span className='truncate text-sm font-medium flex-1 min-w-0'>{activeWorkspaceName}</span>
+          {switchMutation.isPending ? (
+            <Loader2 className='h-4 w-4 animate-spin text-muted-foreground shrink-0' />
+          ) : (
+            <ChevronsUpDown className='h-4 w-4 text-muted-foreground shrink-0' />
+          )}
+        </>
+      )}
+    </button>
+  )
+
   return (
     <>
       <div className='border-b p-3'>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type='button'
-              className={cn(
-                'w-full rounded-md px-2 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors',
-                'flex items-center justify-between gap-2 text-left',
-              )}
-              disabled={switchMutation.isPending}>
-              <div className='flex items-center gap-2 min-w-0 flex-1'>
-                <div className='flex h-6 w-6 items-center justify-center rounded bg-primary/10 text-primary text-xs font-semibold shrink-0'>
-                  {activeWorkspaceName.charAt(0).toUpperCase()}
-                </div>
-                <span className='truncate text-sm font-medium'>{activeWorkspaceName}</span>
-              </div>
-              {switchMutation.isPending ? (
-                <Loader2 className='h-4 w-4 animate-spin text-muted-foreground shrink-0' />
-              ) : (
-                <ChevronsUpDown className='h-4 w-4 text-muted-foreground shrink-0' />
-              )}
-            </button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
           <DropdownMenuContent align='start' className='w-64'>
             <DropdownMenuGroup>
               <DropdownMenuLabel className='text-xs text-muted-foreground font-normal'>

@@ -256,7 +256,7 @@ export function Sidebar({ children }: SidebarProps) {
       </div>
 
       {/* Navigation */}
-      <WorkspaceSwitcher />
+      <WorkspaceSwitcher collapsed={!isOpen && !isMobile} />
       <ScrollArea className='flex-1 min-h-0 px-4 py-2'>
         {!showSectionLabels ? (
           <nav className='space-y-1'>
