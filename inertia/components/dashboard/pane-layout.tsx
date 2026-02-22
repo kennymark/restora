@@ -32,7 +32,8 @@ export function DashboardPaneLayout({
         )}
         <div className='flex flex-1 min-h-0 flex-col lg:flex-row'>
           <aside
-            className='flex flex-col w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-border/40 bg-background lg:overflow-y-auto'>
+            className='flex flex-col w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-border/40 lg:overflow-y-auto'
+            style={{ backgroundColor: 'var(--sidebar-background)' }}>
             {pane}
           </aside>
           <div

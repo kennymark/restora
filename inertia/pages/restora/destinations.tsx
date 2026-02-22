@@ -4,14 +4,16 @@ import { useMutation } from '@tanstack/react-query'
 import { FolderOutput, HardDrive, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
-import { StatCard } from '@/components/ui/stat-card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/ui/simple-select'
+import { StatCard } from '@/components/ui/stat-card'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
+import { TableContainer } from '@/components/ui/table-container'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -158,49 +160,40 @@ export default function RestoraDestinations({
   return (
     <DashboardPaneLayout
       pane={
-        <>
-
-          <div className='p-2 space-y-1'>
-            <div className='px-2 py-1.5 mb-2'>
-              <input
-                className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-                placeholder='Filter...'
-              />
-            </div>
-            {destinations.map((d) => {
-              const info = getProviderInfo(d.provider)
-              const Icon = info.icon
-              const isSelected = selectedDestinationId === d.id
-              return (
-                <button
-                  type='button'
-                  key={d.id}
-                  onClick={() => handleSelectDestination(d.id)}
+        <EntityPane>
+          {destinations.map((d) => {
+            const info = getProviderInfo(d.provider)
+            const Icon = info.icon
+            const isSelected = selectedDestinationId === d.id
+            return (
+              <button
+                type='button'
+                key={d.id}
+                onClick={() => handleSelectDestination(d.id)}
+                className={cn(
+                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
+                  isSelected
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+                )}>
+                <div
                   className={cn(
-                    'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                    isSelected
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+                    'flex h-8 w-8 items-center justify-center rounded shrink-0',
+                    info.color,
                   )}>
-                  <div
-                    className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded shrink-0',
-                      info.color,
-                    )}>
-                    <Icon className='h-4 w-4' />
-                  </div>
-                  <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
-                    <span className='truncate leading-none'>{d.name}</span>
-                    <span className='text-[10px] text-muted-foreground truncate leading-none'>
-                      {info.label} · — GB
-                    </span>
-                  </div>
-                  <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
-                </button>
-              )
-            })}
-          </div>
-        </>
+                  <Icon className='h-4 w-4' />
+                </div>
+                <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
+                  <span className='truncate leading-none'>{d.name}</span>
+                  <span className='text-[10px] text-muted-foreground truncate leading-none'>
+                    {info.label} · — GB
+                  </span>
+                </div>
+                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
+              </button>
+            )
+          })}
+        </EntityPane>
       }>
       <>
         <Head title='Destinations' />
@@ -216,138 +209,148 @@ export default function RestoraDestinations({
             </Button>
           </div>
 
-        {!selectedDestinationId ? (
-                <div className='flex h-full flex-col items-center justify-center space-y-4'>
-                  <div className='rounded-full bg-muted p-4'>
-                    <FolderOutput className='h-8 w-8 text-muted-foreground' />
-                  </div>
-                  <div className='text-center'>
-                    <h3 className='font-semibold text-lg'>Select a destination</h3>
-                    <p className='text-muted-foreground text-sm max-w-sm mt-1'>
-                      Select a storage destination from the sidebar to view its details and
-                      configuration.
-                    </p>
+          {!selectedDestinationId ? (
+            <div className='flex h-full flex-col items-center justify-center space-y-4'>
+              <div className='rounded-full bg-muted p-4'>
+                <FolderOutput className='h-8 w-8 text-muted-foreground' />
+              </div>
+              <div className='text-center'>
+                <h3 className='font-semibold text-lg'>Select a destination</h3>
+                <p className='text-muted-foreground text-sm max-w-sm mt-1'>
+                  Select a storage destination from the sidebar to view its details and
+                  configuration.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className='space-y-6 h-full flex flex-col'>
+              <div className='flex items-center justify-between'>
+                <div className='flex items-center gap-4'>
+                  {providerInfo && (
+                    <div
+                      className={cn(
+                        'flex h-12 w-12 items-center justify-center rounded-lg shrink-0',
+                        providerInfo.color,
+                      )}>
+                      <providerInfo.icon className='h-6 w-6' />
+                    </div>
+                  )}
+                  <div>
+                    <div className='flex items-center gap-2'>
+                      <h1 className='text-xl font-bold tracking-tight'>
+                        {selectedDestination?.name}
+                      </h1>
+                      <span className='inline-flex items-center gap-1.5 rounded-full border border-transparent bg-quick-action-green-bg px-2.5 py-1 text-xs font-normal text-quick-action-green'>
+                        <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
+                        Active
+                      </span>
+                    </div>
+                    <p className='text-sm text-muted-foreground'>{providerInfo?.label}</p>
                   </div>
                 </div>
-              ) : (
-                <div className='space-y-6 h-full flex flex-col'>
-                  <div className='flex items-center justify-between'>
-                    <div className='flex items-center gap-4'>
-                      {providerInfo && (
-                        <div
-                          className={cn(
-                            'flex h-12 w-12 items-center justify-center rounded-lg shrink-0',
-                            providerInfo.color,
-                          )}>
-                          <providerInfo.icon className='h-6 w-6' />
-                        </div>
-                      )}
-                      <div>
-                        <div className='flex items-center gap-2'>
-                          <h1 className='text-xl font-bold tracking-tight'>
-                            {selectedDestination?.name}
-                          </h1>
-                          <span className='inline-flex items-center gap-1.5 rounded-full border border-transparent bg-quick-action-green-bg px-2.5 py-1 text-xs font-normal text-quick-action-green'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-                            Active
-                          </span>
-                        </div>
-                        <p className='text-sm text-muted-foreground'>{providerInfo?.label}</p>
-                      </div>
-                    </div>
+              </div>
+
+              <Tabs defaultValue='overview' className='flex-1 flex flex-col space-y-6'>
+                <div className='border-b border-border/40'>
+                  <TabsList className='h-9 w-auto bg-transparent p-0'>
+                    <TabsTrigger
+                      value='overview'
+                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
+                      Overview
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value='files'
+                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
+                      Files
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value='settings'
+                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
+                      Settings
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
+
+                <TabsContent value='overview' className='space-y-6 mt-0'>
+                  <div className='grid gap-4 md:grid-cols-3'>
+                    <StatCard
+                      title='Total stored'
+                      value='—'
+                      subtitle='capacity'
+                      titleClassName='font-mono'
+                    />
+                    <StatCard
+                      title='Files'
+                      value='—'
+                      subtitle='backups'
+                      titleClassName='font-mono'
+                    />
+                    <StatCard
+                      title='Last used'
+                      value='—'
+                      subtitle='recent'
+                      titleClassName='font-mono'
+                    />
                   </div>
 
-                  <Tabs defaultValue='overview' className='flex-1 flex flex-col space-y-6'>
-                    <div className='border-b border-border/40'>
-                      <TabsList className='h-9 w-auto bg-transparent p-0'>
-                        <TabsTrigger
-                          value='overview'
-                          className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                          Overview
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value='files'
-                          className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                          Files
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value='settings'
-                          className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                          Settings
-                        </TabsTrigger>
-                      </TabsList>
-                    </div>
+                  <TableContainer
+                    title='Configuration'
+                    titleClassName='font-mono text-xs font-semibold text-muted-foreground uppercase tracking-wider'>
+                    <Table>
+                      <TableBody>
+                        {configEntries.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={2}
+                              className='text-center text-muted-foreground py-8'>
+                              No configuration to display.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          configEntries.map(([label, value]) => (
+                            <TableRow key={label}>
+                              <TableCell className='font-mono text-xs text-muted-foreground w-40 py-3 align-top'>
+                                {label}
+                              </TableCell>
+                              <TableCell className='font-mono text-sm py-3'>{value}</TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
 
-                    <TabsContent value='overview' className='space-y-6 mt-0'>
-                      <div className='grid gap-4 md:grid-cols-3'>
-                        <StatCard title='Total stored' value='—' subtitle='capacity' titleClassName='font-mono' />
-                        <StatCard title='Files' value='—' subtitle='backups' titleClassName='font-mono' />
-                        <StatCard title='Last used' value='—' subtitle='recent' titleClassName='font-mono' />
-                      </div>
+                  <div className='flex items-center gap-2'>
+                    <Button
+                      variant='outline'
+                      onClick={() => toast.info('Edit not yet implemented')}>
+                      <Pencil className='mr-2 h-4 w-4' />
+                      Edit
+                    </Button>
+                    <Button
+                      leftIcon={<Trash2 className='mr-2 h-4 w-4' />}
+                      variant='outline'
+                      className='text-destructive hover:text-destructive hover:bg-destructive/10'
+                      onClick={() => selectedDestination && setDeleteId(selectedDestination.id)}>
+                      Remove
+                    </Button>
+                  </div>
+                </TabsContent>
 
-                      <div className='rounded-md border border-border bg-card'>
-                        <div className='p-4 border-b border-border/40'>
-                          <h3 className='font-mono text-xs font-semibold text-muted-foreground uppercase tracking-wider'>
-                            Configuration
-                          </h3>
-                        </div>
-                        <Table>
-                          <TableBody>
-                            {configEntries.length === 0 ? (
-                              <TableRow>
-                                <TableCell
-                                  colSpan={2}
-                                  className='text-center text-muted-foreground py-8'>
-                                  No configuration to display.
-                                </TableCell>
-                              </TableRow>
-                            ) : (
-                              configEntries.map(([label, value]) => (
-                                <TableRow key={label}>
-                                  <TableCell className='font-mono text-xs text-muted-foreground w-40 py-3 align-top'>
-                                    {label}
-                                  </TableCell>
-                                  <TableCell className='font-mono text-sm py-3'>{value}</TableCell>
-                                </TableRow>
-                              ))
-                            )}
-                          </TableBody>
-                        </Table>
-                      </div>
+                <TabsContent value='files' className='mt-0'>
+                  <div className='rounded-md border border-border bg-card p-8 text-center text-muted-foreground'>
+                    Files and backups in this destination will appear here.
+                  </div>
+                </TabsContent>
 
-                      <div className='flex items-center gap-2'>
-                        <Button
-                          variant='outline'
-                          onClick={() => toast.info('Edit not yet implemented')}>
-                          <Pencil className='mr-2 h-4 w-4' />
-                          Edit
-                        </Button>
-                        <Button
-                          variant='outline'
-                          className='text-destructive hover:text-destructive hover:bg-destructive/10'
-                          onClick={() =>
-                            selectedDestination && setDeleteId(selectedDestination.id)
-                          }>
-                          <Trash2 className='mr-2 h-4 w-4' />
-                          Remove
-                        </Button>
-                      </div>
-                    </TabsContent>
-
-                    <TabsContent value='files' className='mt-0'>
-                      <div className='rounded-md border border-border bg-card p-8 text-center text-muted-foreground'>
-                        Files and backups in this destination will appear here.
-                      </div>
-                    </TabsContent>
-
-                    <TabsContent value='settings' className='mt-0'>
-                      <div className='rounded-md border border-border bg-card p-8 text-center text-muted-foreground'>
-                        Destination settings.
-                      </div>
-                    </TabsContent>
-            </Tabs>
-          </div>
-        )}
+                <TabsContent value='settings' className='mt-0'>
+                  <div className='rounded-md border border-border bg-card p-8 text-center text-muted-foreground'>
+                    Destination settings.
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          )}
         </div>
 
         <BaseModal
@@ -446,8 +449,12 @@ export default function RestoraDestinations({
           secondaryText='Cancel'
           primaryVariant='destructive'
           isLoading={deleteMutation.isPending}
-          onPrimaryAction={() => { if (deleteId) deleteMutation.mutate(deleteId) }}
-          onSecondaryAction={() => { setDeleteId(null) }}
+          onPrimaryAction={() => {
+            if (deleteId) deleteMutation.mutate(deleteId)
+          }}
+          onSecondaryAction={() => {
+            setDeleteId(null)
+          }}
         />
       </>
     </DashboardPaneLayout>

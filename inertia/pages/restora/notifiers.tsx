@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Bell, Link2, MessageSquare, Plus, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/ui/simple-select'
 import { Switch } from '@/components/ui/switch'
+import { TableContainer } from '@/components/ui/table-container'
 import {
   Table,
   TableBody,
@@ -199,60 +201,39 @@ export default function RestoraNotifiers({
   return (
     <DashboardPaneLayout
       pane={
-        <>
-          <div className='flex items-center justify-between p-4 border-b border-border/40'>
-            <span className='font-mono text-xs font-semibold text-muted-foreground tracking-wider uppercase'>
-              NOTIFIERS
-            </span>
-            <Button
-              variant='ghost'
-              size='icon'
-              className='h-6 w-6'
-              onClick={() => setAddOpen(true)}>
-              <Plus className='h-4 w-4' />
-            </Button>
-          </div>
-          <div className='p-2 space-y-1'>
-            <div className='px-2 py-1.5 mb-2'>
-              <input
-                className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-                placeholder='Filter...'
-              />
-            </div>
-            {notifiers.map((n) => {
-              const info = getNotifierTypeInfo(n.type)
-              const Icon = info.icon
-              const isSelected = selectedNotifierId === n.id
-              return (
-                <button
-                  type='button'
-                  key={n.id}
-                  onClick={() => handleSelectNotifier(n.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                    isSelected
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                  )}>
-                  <div
-                    className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold',
-                      info.color,
-                    )}>
-                    <Icon className='h-4 w-4' />
-                  </div>
-                  <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
-                    <span className='truncate leading-none'>{n.name}</span>
-                    <span className='text-[10px] text-muted-foreground truncate leading-none'>
-                      {info.label} 0 events
-                    </span>
-                  </div>
-                  <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
-                </button>
-              )
-            })}
-          </div>
-        </>
+        <EntityPane
+          title='NOTIFIERS'
+          onAddClick={() => setAddOpen(true)}
+          titleClassName='font-mono text-xs font-semibold text-muted-foreground tracking-wider uppercase'>
+          {notifiers.map((n) => {
+            const info = getNotifierTypeInfo(n.type)
+            const Icon = info.icon
+            const isSelected = selectedNotifierId === n.id
+            return (
+              <button
+                type='button'
+                key={n.id}
+                onClick={() => handleSelectNotifier(n.id)}
+                className={cn(
+                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
+                  isSelected
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+                )}>
+                <div className={cn('flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold', info.color)}>
+                  <Icon className='h-4 w-4' />
+                </div>
+                <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
+                  <span className='truncate leading-none'>{n.name}</span>
+                  <span className='text-[10px] text-muted-foreground truncate leading-none'>
+                    {info.label} 0 events
+                  </span>
+                </div>
+                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
+              </button>
+            )
+          })}
+        </EntityPane>
       }>
       <>
         <Head title='Notifiers' />
@@ -337,11 +318,9 @@ export default function RestoraNotifiers({
                   <StatCard title='Last fired' value='—' subtitle='most recent event' />
                 </div>
 
-                <div className='rounded-md border border-border bg-card'>
-                  <div className='p-4 border-b border-border/40 flex items-center justify-between'>
-                    <h3 className='font-semibold text-sm'>Trigger events</h3>
-                    <Badge variant='secondary'>{enabledCount} enabled</Badge>
-                  </div>
+                <TableContainer
+                  title='Trigger events'
+                  headerRight={<Badge variant='secondary'>{enabledCount} enabled</Badge>}>
                   <div className='p-4 space-y-3'>
                     {TRIGGER_EVENTS.map((ev) => (
                       <div key={ev.key} className='flex items-center justify-between gap-4'>
@@ -358,15 +337,14 @@ export default function RestoraNotifiers({
                       </div>
                     ))}
                   </div>
-                </div>
+                </TableContainer>
               </TabsContent>
 
               <TabsContent value='events' className='mt-0'>
-                <div className='rounded-md border border-border bg-card overflow-hidden'>
-                  <div className='p-4 border-b border-border/40 flex items-center justify-between'>
-                    <h3 className='font-semibold text-sm'>Notifier events</h3>
-                    <Badge variant='secondary'>{notifierEvents.length} events</Badge>
-                  </div>
+                <TableContainer
+                  title='Notifier events'
+                  headerRight={<Badge variant='secondary'>{notifierEvents.length} events</Badge>}
+                  className='overflow-hidden'>
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -417,7 +395,7 @@ export default function RestoraNotifiers({
                       )}
                     </TableBody>
                   </Table>
-                </div>
+                </TableContainer>
               </TabsContent>
 
               <TabsContent value='settings' className='mt-0'>

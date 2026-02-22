@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Database, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { AddDatabaseModal } from '@/components/restora/add-database-modal'
 import { CreateBackupModal } from '@/components/restora/create-backup-modal'
@@ -122,51 +123,33 @@ export default function RestoraDatabases({
   return (
     <DashboardPaneLayout
       pane={
-        <>
-          <div className='flex items-center justify-between p-4 border-b border-border/40'>
-            <span className='text-xs font-semibold text-muted-foreground tracking-wider'>DATABASES</span>
-            <Button
-              variant='ghost'
-              size='icon'
-              className='h-6 w-6'
-              onClick={() => setAddDatabaseOpen(true)}>
-              <Plus className='h-4 w-4' />
-            </Button>
-          </div>
-          <div className='p-2 space-y-1'>
-            <div className="px-2 py-1.5 mb-2">
-                 <div className="relative">
-                    <input 
-                        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                        placeholder="Filter..." 
-                    />
-                 </div>
-            </div>
-            {databases.map((d) => {
-              const info = getDatabaseTypeInfo(d.type || 'postgres')
-              const isSelected = selectedDatabaseId === d.id
-              return (
-                <button
-                  type='button'
-                  key={d.id}
-                  onClick={() => handleSelectDatabase(d.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                    isSelected ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                  )}>
-                  <div className={cn("flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold", info.color)}>
-                    {info.initials}
-                  </div>
-                  <div className="flex flex-col gap-0.5 overflow-hidden">
-                    <span className='truncate leading-none'>{d.name || d.databaseName}</span>
-                    <span className="text-[10px] text-muted-foreground truncate leading-none">{info.label}</span>
-                  </div>
-                  <div className={cn("ml-auto h-1.5 w-1.5 rounded-full", "bg-quick-action-green")} />
-                </button>
-              )
-            })}
-          </div>
-        </>
+        <EntityPane
+          title='DATABASES'
+          onAddClick={() => setAddDatabaseOpen(true)}>
+          {databases.map((d) => {
+            const info = getDatabaseTypeInfo(d.type || 'postgres')
+            const isSelected = selectedDatabaseId === d.id
+            return (
+              <button
+                type='button'
+                key={d.id}
+                onClick={() => handleSelectDatabase(d.id)}
+                className={cn(
+                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
+                  isSelected ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+                )}>
+                <div className={cn('flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold', info.color)}>
+                  {info.initials}
+                </div>
+                <div className='flex flex-col gap-0.5 overflow-hidden'>
+                  <span className='truncate leading-none'>{d.name || d.databaseName}</span>
+                  <span className='text-[10px] text-muted-foreground truncate leading-none'>{info.label}</span>
+                </div>
+                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green' />
+              </button>
+            )
+          })}
+        </EntityPane>
       }>
       <>
         <Head title='Databases' />

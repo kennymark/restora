@@ -5,6 +5,7 @@
    Tailwind v4 Theme Tokens
    ================================ */
 @theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -73,6 +74,7 @@
    Base Layer
    ================================ */
 @layer base {
+
   html.dashboard-shell,
   body.dashboard-shell {
     height: 100%;
@@ -83,7 +85,7 @@
   :root,
   .dark {
     /* Core */
-    --background: #111319;
+    --background: #0d0f14;
     --foreground: #eef0f6;
 
     /* Surfaces */
@@ -132,8 +134,8 @@
     --quick-action-red: #f85149;
     --quick-action-red-bg: rgba(248, 81, 73, 0.12);
 
-    /* Sidebar */
-    --sidebar-background: #0b0c10;
+    /* Sidebar & pane */
+    --sidebar-background: #12151c;
     --sidebar-foreground: #eef0f6;
     --sidebar-primary: #5455d3;
     --sidebar-primary-foreground: #ffffff;

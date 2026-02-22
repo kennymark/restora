@@ -33,7 +33,7 @@ export function StatCard({
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <CardTitle
           className={cn(
-            'text-xs font-medium text-muted-foreground uppercase tracking-wider',
+            'text-[12px] font-medium font-mono text-muted-foreground uppercase tracking-wider',
             titleClassName,
           )}>
           {title}
@@ -43,9 +43,9 @@ export function StatCard({
         )}
       </CardHeader>
       <CardContent>
-        <div className='text-2xl font-bold'>{value}</div>
+        <div className='text-xl font-bold font-mono text-gray-300'>{value}</div>
         {subtitle != null && (
-          <div className='text-xs text-muted-foreground'>{subtitle}</div>
+          <div className='text-xs text-muted-foreground font-mono'>{subtitle}</div>
         )}
       </CardContent>
     </Card>

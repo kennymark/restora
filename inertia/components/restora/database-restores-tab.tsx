@@ -1,6 +1,7 @@
 import type { RawRestoreOperation } from '#types/model-types'
 import { DataTable } from '@/components/dashboard/data-table'
 import { Badge } from '@/components/ui/badge'
+import { TableContainer } from '@/components/ui/table-container'
 import { cn } from '@/lib/utils'
 
 interface DatabaseRestoresTabProps {
@@ -72,16 +73,15 @@ export function DatabaseRestoresTab({ restores }: DatabaseRestoresTabProps) {
   ]
 
   return (
-    <div className='flex-1 rounded-md border border-border bg-card'>
-      <div className='p-4 border-b border-border/40 flex items-center justify-between'>
-        <h3 className='font-semibold text-sm'>Restore history</h3>
-        <Badge variant='secondary'>{restores.length} restores</Badge>
-      </div>
+    <TableContainer
+      title='Restore history'
+      headerRight={<Badge variant='secondary'>{restores.length} restores</Badge>}
+      fill>
       <DataTable<RawRestoreOperation>
         columns={columns}
         data={restores}
         emptyMessage='No restores yet. Run a restore from a backup to see history here.'
       />
-    </div>
+    </TableContainer>
   )
 }

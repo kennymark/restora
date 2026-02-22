@@ -1,5 +1,6 @@
 import type { RawDatabase } from '#types/model-types'
 import { Button } from '@/components/ui/button'
+import { TableContainer } from '@/components/ui/table-container'
 import { Trash2 } from 'lucide-react'
 
 interface DatabaseSettingsTabProps {
@@ -16,10 +17,7 @@ export function DatabaseSettingsTab({
   onRemoveDatabase,
 }: DatabaseSettingsTabProps) {
   return (
-    <div className='rounded-md border border-border bg-card'>
-      <div className='border-b border-border/40 px-4 py-3'>
-        <h3 className='font-semibold text-sm'>Connection settings</h3>
-      </div>
+    <TableContainer title='Connection settings'>
       <div className='p-4 space-y-4'>
         <div className='grid gap-3 sm:grid-cols-2'>
           <div className='flex flex-col gap-0.5'>
@@ -56,6 +54,6 @@ export function DatabaseSettingsTab({
           </Button>
         </div>
       </div>
-    </div>
+    </TableContainer>
   )
 }
