@@ -418,18 +418,10 @@ export default function RestoraNotifiers({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Event
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Database
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Time
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Delivery
-                        </TableHead>
+                        <TableHead>Event</TableHead>
+                        <TableHead>Database</TableHead>
+                        <TableHead>Time</TableHead>
+                        <TableHead>Delivery</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -446,27 +438,19 @@ export default function RestoraNotifiers({
               </TabsContent>
 
               <TabsContent value='events' className='mt-0'>
-                <div className='rounded-md border border-border bg-card'>
+                <div className='rounded-md border border-border bg-card overflow-hidden'>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Event
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Database
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Time
-                        </TableHead>
-                        <TableHead className='font-mono text-xs uppercase text-muted-foreground'>
-                          Delivery
-                        </TableHead>
+                        <TableHead>Event</TableHead>
+                        <TableHead>Database</TableHead>
+                        <TableHead>Time</TableHead>
+                        <TableHead>Delivery</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       <TableRow>
-                        <TableCell className='font-mono text-sm'>
+                        <TableCell className='font-mono'>
                           <Badge variant='success' className='font-mono text-xs font-normal'>
                             backup.success
                           </Badge>
@@ -481,7 +465,7 @@ export default function RestoraNotifiers({
                         </TableCell>
                       </TableRow>
                       <TableRow>
-                        <TableCell className='font-mono text-sm'>
+                        <TableCell className='font-mono'>
                           <Badge variant='success' className='font-mono text-xs font-normal'>
                             backup.success
                           </Badge>
@@ -496,7 +480,7 @@ export default function RestoraNotifiers({
                         </TableCell>
                       </TableRow>
                       <TableRow>
-                        <TableCell className='font-mono text-sm'>
+                        <TableCell className='font-mono'>
                           <Badge variant='warning' className='font-mono text-xs font-normal'>
                             restore.failed
                           </Badge>
@@ -511,7 +495,7 @@ export default function RestoraNotifiers({
                         </TableCell>
                       </TableRow>
                       <TableRow>
-                        <TableCell className='font-mono text-sm'>
+                        <TableCell className='font-mono'>
                           <Badge variant='error' className='font-mono text-xs font-normal'>
                             backup.failed
                           </Badge>
@@ -526,7 +510,7 @@ export default function RestoraNotifiers({
                         </TableCell>
                       </TableRow>
                       <TableRow>
-                        <TableCell className='font-mono text-sm'>
+                        <TableCell className='font-mono'>
                           <Badge variant='success' className='font-mono text-xs font-normal'>
                             backup.success
                           </Badge>

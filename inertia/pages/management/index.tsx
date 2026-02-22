@@ -97,7 +97,7 @@ export default function AdminIndex({ stats, activities }: AdminIndexProps) {
               ))}
               {!activities.data.length ? (
                 <TableRow>
-                  <TableCell colSpan={4} className='text-center text-muted-foreground'>
+                  <TableCell colSpan={4} className='text-center text-muted-foreground py-8'>
                     No activity yet.
                   </TableCell>
                 </TableRow>

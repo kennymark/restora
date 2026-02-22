@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -139,7 +139,7 @@ export function DataTable<T extends { id?: string }>({
       </div>
 
       {/* Desktop Table View */}
-      <div className='hidden md:block rounded-md border border-border'>
+      <div className='hidden md:block rounded-md border border-border bg-card overflow-hidden'>
         <Table>
           <TableHeader>
             <TableRow>
@@ -162,7 +162,7 @@ export function DataTable<T extends { id?: string }>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length + (selectable ? 1 : 0)}
-                  className='h-24 text-center'>
+                  className='h-24 text-center text-muted-foreground py-8'>
                   <div className='flex items-center justify-center'>
                     <div className='h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent' />
                   </div>
@@ -172,7 +172,7 @@ export function DataTable<T extends { id?: string }>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length + (selectable ? 1 : 0)}
-                  className='h-24 text-center'>
+                  className='text-center text-muted-foreground py-8'>
                   {emptyMessage}
                 </TableCell>
               </TableRow>

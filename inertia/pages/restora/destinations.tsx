@@ -129,7 +129,7 @@ export default function RestoraDestinations({ destinations }: DestinationsProps)
             <TableBody>
               {destinations.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={2} className='text-center text-muted-foreground'>
+                  <TableCell colSpan={2} className='text-center text-muted-foreground py-8'>
                     No destinations. Add one to store backups.
                   </TableCell>
                 </TableRow>
