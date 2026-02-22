@@ -86,10 +86,9 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
   // Backend sends which areas this user can access (null = all). Used to hide nav items.
   const pageAccess = (page.props as { pageAccess?: string[] | null }).pageAccess
 
-  const canSeeNavHref = (href: string) => {
+  const canSeeNavHref = (_href: string) => {
     if (!pageAccess) return true
-    const key = href.startsWith('/teams') ? 'dashboard' : 'dashboard'
-    return pageAccess.includes(key)
+    return pageAccess.includes('dashboard')
   }
 
   const effectiveNavSections: NavSection[] = appNavSections.map((section) => ({

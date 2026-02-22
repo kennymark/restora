@@ -4,10 +4,17 @@ import { useMutation } from '@tanstack/react-query'
 import { Database, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import type {
+  RawBackup,
+  RawDatabase,
+  RawDestination,
+  RawRestoreOperation,
+} from '#types/model-types'
 import { EntityPane } from '@/components/dashboard/entity-pane'
-import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
+import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { PaneListItem } from '@/components/dashboard/pane-list-item'
+import { PaneTabsBar } from '@/components/dashboard/pane-tabs-bar'
 import { AddDatabaseModal } from '@/components/restora/add-database-modal'
 import { CreateBackupModal } from '@/components/restora/create-backup-modal'
 import { DatabaseBackupsTab } from '@/components/restora/database-backups-tab'
@@ -15,15 +22,10 @@ import { DatabaseRestoresTab } from '@/components/restora/database-restores-tab'
 import { DatabaseSettingsTab } from '@/components/restora/database-settings-tab'
 import { RestoreDatabaseModal } from '@/components/restora/restore-database-modal'
 import { BaseModal } from '@/components/ui/base-modal'
-import api from '@/lib/http'
-import type {
-  RawBackup,
-  RawDatabase,
-  RawDestination,
-  RawRestoreOperation,
-} from '#types/model-types'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { useInertiaParams } from '@/hooks/use-inertia-params'
+import api from '@/lib/http'
 import { cn } from '@/lib/utils'
 
 type PredefinedSchedule = { label: string; cron: string; value: string }
@@ -52,13 +54,29 @@ const getDatabaseTypeInfo = (type: string) => {
   switch (type?.toLowerCase()) {
     case 'postgres':
     case 'postgresql':
-      return { label: 'PostgreSQL', initials: 'PO', color: 'bg-quick-action-indigo-bg text-quick-action-indigo' }
+      return {
+        label: 'PostgreSQL',
+        initials: 'PO',
+        color: 'bg-quick-action-indigo-bg text-quick-action-indigo',
+      }
     case 'mysql':
-      return { label: 'MySQL', initials: 'MY', color: 'bg-quick-action-orange-bg text-quick-action-orange' }
+      return {
+        label: 'MySQL',
+        initials: 'MY',
+        color: 'bg-quick-action-orange-bg text-quick-action-orange',
+      }
     case 'mongodb':
-      return { label: 'MongoDB', initials: 'MO', color: 'bg-quick-action-green-bg text-quick-action-green' }
+      return {
+        label: 'MongoDB',
+        initials: 'MO',
+        color: 'bg-quick-action-green-bg text-quick-action-green',
+      }
     case 'redis':
-      return { label: 'Redis', initials: 'RE', color: 'bg-quick-action-red-bg text-quick-action-red' }
+      return {
+        label: 'Redis',
+        initials: 'RE',
+        color: 'bg-quick-action-red-bg text-quick-action-red',
+      }
     default:
       return { label: 'Database', initials: 'DB', color: 'bg-slate-500/20 text-slate-400' }
   }
@@ -75,9 +93,8 @@ export default function RestoraDatabases({
   lastBackups = [],
   stats,
 }: DatabasesProps) {
-  const page = usePage()
-  const qs = (page.props.qs as { tab?: string; databaseId?: string }) || {}
-  const currentTab = (qs.tab && VALID_TABS.includes(qs.tab as TabValue) ? qs.tab : tab) as TabValue
+  const { query, updateQuery } = useInertiaParams()
+  const currentTab = (query.tab as TabValue) || 'backups'
 
   const [addDatabaseOpen, setAddDatabaseOpen] = useState(false)
   const [createBackupOpen, setCreateBackupOpen] = useState(false)
@@ -94,40 +111,27 @@ export default function RestoraDatabases({
   })
 
   const handleSelectDatabase = (id: string) => {
-    router.get(
-      '/databases',
-      { databaseId: id, tab: currentTab },
-      { preserveState: true, replace: true },
-    )
+    updateQuery({ databaseId: id })
   }
 
   const handleTabChange = (value: string) => {
-    if (VALID_TABS.includes(value as TabValue) && selectedDatabaseId) {
-      router.get(
-        '/databases',
-        { databaseId: selectedDatabaseId, tab: value },
-        { preserveState: true, preserveScroll: true, replace: true },
-      )
-    }
+    updateQuery({ tab: value as TabValue })
   }
 
   const selectedDatabase = databases.find((d) => d.id === selectedDatabaseId)
-  const typeInfo = selectedDatabase ? getDatabaseTypeInfo(selectedDatabase.type || 'postgres') : null
+  const typeInfo = selectedDatabase
+    ? getDatabaseTypeInfo(selectedDatabase.type || 'postgres')
+    : null
 
   const backupOptions = lastBackups.map((b) => ({
     value: b.id,
     label: `${b.database?.name || b.database?.databaseName} — ${b.executedAt ? new Date(b.executedAt).toLocaleString() : '—'}`,
   }))
 
-  const tabTriggerClass =
-    'relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'
-
   return (
     <DashboardPaneLayout
       pane={
-        <EntityPane
-          title='DATABASES'
-          onAddClick={() => setAddDatabaseOpen(true)}>
+        <EntityPane title='DATABASES' onAddClick={() => setAddDatabaseOpen(true)}>
           {databases.map((d) => {
             const info = getDatabaseTypeInfo(d.type || 'postgres')
             return (
@@ -149,48 +153,53 @@ export default function RestoraDatabases({
         {!selectedDatabaseId ? (
           <PaneEmptyState
             icon={<Database />}
-            title="Select a database"
-            description="Select a database from the sidebar to view its details, backups, and restore history."
+            title='Select a database'
+            description='Select a database from the sidebar to view its details, backups, and restore history.'
           />
         ) : (
           <div className='space-y-6 h-full flex flex-col'>
             {/* Header Section */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg text-sm font-bold", typeInfo?.color)}>
-                        {typeInfo?.initials}
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight">{selectedDatabase?.name || selectedDatabase?.databaseName}</h1>
-                        <p className="text-sm text-muted-foreground">{typeInfo?.label} · {selectedDatabase?.host}:{selectedDatabase?.port}</p>
-                    </div>
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center gap-4'>
+                <div
+                  className={cn(
+                    'flex h-12 w-12 items-center justify-center rounded-lg text-sm font-bold',
+                    typeInfo?.color,
+                  )}>
+                  {typeInfo?.initials}
                 </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" onClick={() => setCreateBackupOpen(true)}>
-                        <Play className="mr-2 h-4 w-4" />
-                        Run backup
-                    </Button>
-                    <Button onClick={() => setRestoreOpen(true)}>
-                        <Plus className="mr-2 h-4 w-4" />
-                        New restore
-                    </Button>
+                <div>
+                  <h1 className='text-xl font-bold tracking-tight'>
+                    {selectedDatabase?.name || selectedDatabase?.databaseName}
+                  </h1>
+                  <p className='text-sm text-muted-foreground'>
+                    {typeInfo?.label} · {selectedDatabase?.host}:{selectedDatabase?.port}
+                  </p>
                 </div>
+              </div>
+              <div className='flex items-center gap-2'>
+                <Button variant='outline' onClick={() => setCreateBackupOpen(true)}>
+                  <Play className='mr-2 h-4 w-4' />
+                  Run backup
+                </Button>
+                <Button onClick={() => setRestoreOpen(true)}>
+                  <Plus className='mr-2 h-4 w-4' />
+                  New restore
+                </Button>
+              </div>
             </div>
 
-            <Tabs value={currentTab} onValueChange={handleTabChange} className='flex-1 flex flex-col space-y-6'>
-              <div className='border-b border-border/40'>
-                <TabsList className='h-9 w-auto bg-transparent p-0'>
-                  <TabsTrigger value='backups' className={tabTriggerClass}>
-                    Backups
-                  </TabsTrigger>
-                  <TabsTrigger value='restores' className={tabTriggerClass}>
-                    Restores
-                  </TabsTrigger>
-                  <TabsTrigger value='settings' className={tabTriggerClass}>
-                    Settings
-                  </TabsTrigger>
-                </TabsList>
-              </div>
+            <Tabs
+              value={currentTab}
+              onValueChange={handleTabChange}
+              className='flex-1 flex flex-col space-y-6'>
+              <PaneTabsBar
+                tabs={[
+                  { value: 'backups', label: 'Backups' },
+                  { value: 'restores', label: 'Restores' },
+                  { value: 'settings', label: 'Settings' },
+                ]}
+              />
 
               <TabsContent value='backups' className='mt-0 flex-1 flex flex-col min-h-0'>
                 <DatabaseBackupsTab
@@ -248,7 +257,9 @@ export default function RestoraDatabases({
           secondaryText='Cancel'
           primaryVariant='destructive'
           isLoading={deleteMutation.isPending}
-          onPrimaryAction={() => { if (deleteId) deleteMutation.mutate(deleteId) }}
+          onPrimaryAction={() => {
+            if (deleteId) deleteMutation.mutate(deleteId)
+          }}
           onSecondaryAction={() => setDeleteId(null)}
         />
       </>

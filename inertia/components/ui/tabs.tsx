@@ -1,6 +1,10 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
+/** Underline-style tab trigger for Restora pane pages (databases, destinations, notifiers). */
+export const tabsTriggerUnderlineClass =
+  'relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'
+
 interface TabsContextValue {
   value: string
   onValueChange: (value: string) => void

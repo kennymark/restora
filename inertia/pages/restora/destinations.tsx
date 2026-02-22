@@ -16,7 +16,8 @@ import { SimpleSelect } from '@/components/ui/simple-select'
 import { StatCard } from '@/components/ui/stat-card'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { TableContainer } from '@/components/ui/table-container'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PaneTabsBar } from '@/components/dashboard/pane-tabs-bar'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
 import { cn } from '@/lib/utils'
@@ -229,25 +230,7 @@ export default function RestoraDestinations({
               </div>
 
               <Tabs defaultValue='overview' className='flex-1 flex flex-col space-y-6'>
-                <div className='border-b border-border/40'>
-                  <TabsList className='h-9 w-auto bg-transparent p-0'>
-                    <TabsTrigger
-                      value='overview'
-                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                      Overview
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value='files'
-                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                      Files
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value='settings'
-                      className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                      Settings
-                    </TabsTrigger>
-                  </TabsList>
-                </div>
+                <PaneTabsBar tabs={[{ value: 'overview', label: 'Overview' }, { value: 'files', label: 'Files' }, { value: 'settings', label: 'Settings' }]} />
 
                 <TabsContent value='overview' className='space-y-6 mt-0'>
                   <div className='grid gap-4 md:grid-cols-3'>
