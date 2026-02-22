@@ -183,6 +183,7 @@ router
 router
   .group(() => {
     router.post('/', [RestoraDatabasesController, 'store'])
+    router.delete('/:id', [RestoraDatabasesController, 'destroy'])
   })
   .prefix('api/v1/databases')
   .use(middleware.auth())

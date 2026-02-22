@@ -1,21 +1,25 @@
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { Head, router, usePage } from '@inertiajs/react'
+import { useMutation } from '@tanstack/react-query'
 import { Database, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { AddDatabaseModal } from '@/components/restora/add-database-modal'
+import { CreateBackupModal } from '@/components/restora/create-backup-modal'
+import { DatabaseBackupsTab } from '@/components/restora/database-backups-tab'
+import { DatabaseRestoresTab } from '@/components/restora/database-restores-tab'
+import { DatabaseSettingsTab } from '@/components/restora/database-settings-tab'
+import { RestoreDatabaseModal } from '@/components/restora/restore-database-modal'
+import { BaseModal } from '@/components/ui/base-modal'
+import api from '@/lib/http'
 import type {
   RawBackup,
   RawDatabase,
   RawDestination,
   RawRestoreOperation,
 } from '#types/model-types'
-import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
-import { DataTable } from '@/components/dashboard/data-table'
-import { AddDatabaseModal } from '@/components/restora/add-database-modal'
-import { CreateBackupModal } from '@/components/restora/create-backup-modal'
-import { RestoreDatabaseModal } from '@/components/restora/restore-database-modal'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { StatCard } from '@/components/ui/stat-card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
@@ -41,23 +45,6 @@ interface DatabasesProps extends SharedProps {
   }
 }
 
-const formatBytes = (bytes: number | null, decimals = 2) => {
-  if (bytes === null || bytes === 0) return '0 Bytes'
-  const k = 1024
-  const dm = decimals < 0 ? 0 : decimals
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
-}
-
-const formatDuration = (seconds: number | null) => {
-  if (seconds === null) return '—'
-  if (seconds < 60) return `${seconds}s`
-  const minutes = Math.floor(seconds / 60)
-  const remainingSeconds = seconds % 60
-  return `${minutes}m ${remainingSeconds}s`
-}
-
 const getDatabaseTypeInfo = (type: string) => {
   switch (type?.toLowerCase()) {
     case 'postgres':
@@ -81,7 +68,7 @@ export default function RestoraDatabases({
   backups = [],
   destinations = [],
   predefinedSchedules = [],
-  restores: _restores = [],
+  restores = [],
   lastBackups = [],
   stats,
 }: DatabasesProps) {
@@ -92,6 +79,16 @@ export default function RestoraDatabases({
   const [addDatabaseOpen, setAddDatabaseOpen] = useState(false)
   const [createBackupOpen, setCreateBackupOpen] = useState(false)
   const [restoreOpen, setRestoreOpen] = useState(false)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`/databases/${id}`),
+    onSuccess: () => {
+      setDeleteId(null)
+      router.get('/databases', {}, { replace: true })
+    },
+    onError: () => toast.error('Failed to remove database'),
+  })
 
   const handleSelectDatabase = (id: string) => {
     router.get(
@@ -119,69 +116,8 @@ export default function RestoraDatabases({
     label: `${b.database?.name || b.database?.databaseName} — ${b.executedAt ? new Date(b.executedAt).toLocaleString() : '—'}`,
   }))
 
-  const backupColumns = [
-    {
-      key: 'name',
-      header: 'NAME',
-      cell: (b: RawBackup) => (
-        <span className='font-medium font-mono text-xs'>
-          {b.database?.name || b.database?.databaseName}_{b.executedAt ? new Date(b.executedAt).toISOString().split('T')[0] : 'scheduled'}
-        </span>
-      ),
-    },
-    {
-      key: 'size',
-      header: 'SIZE',
-      cell: (b: RawBackup) => formatBytes(b.sizeBytes),
-    },
-    {
-      key: 'duration',
-      header: 'DURATION',
-      cell: (b: RawBackup) => formatDuration(b.durationSeconds),
-    },
-    {
-      key: 'destination',
-      header: 'DESTINATION',
-      cell: (b: RawBackup) => (
-        <Badge variant='outline' className='text-xs font-normal'>
-          {b.destination?.name || 'local'}
-        </Badge>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'STATUS',
-      cell: (b: RawBackup) => {
-        const variant = b.status === 'completed' ? 'success' : b.status === 'failed' ? 'error' : 'secondary'
-        const label = b.status === 'completed' ? 'Success' : b.status.charAt(0).toUpperCase() + b.status.slice(1)
-        return (
-          <Badge variant={variant} className="gap-1.5 font-normal px-2.5 py-1">
-             <div className={cn("h-1.5 w-1.5 rounded-full", variant === 'success' ? 'bg-quick-action-green' : variant === 'error' ? 'bg-quick-action-red' : 'bg-slate-400')} />
-             <span>{label}</span>
-          </Badge>
-        )
-      },
-    },
-    {
-      key: 'created',
-      header: 'CREATED',
-      cell: (b: RawBackup) => (
-        <span className='text-muted-foreground'>
-          {b.executedAt ? new Date(b.executedAt).toLocaleString() : 'Scheduled'}
-        </span>
-      ),
-    },
-    {
-        key: 'actions',
-        header: '',
-        cell: (_b: RawBackup) => (
-            <div className="flex items-center gap-2 justify-end">
-                <Button variant="outline" size="sm" className="h-7 text-xs">Download</Button>
-                <Button variant="secondary" size="sm" className="h-7 text-xs" onClick={() => setRestoreOpen(true)}>Restore</Button>
-            </div>
-        )
-    }
-  ]
+  const tabTriggerClass =
+    'relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'
 
   return (
     <DashboardPaneLayout
@@ -270,60 +206,39 @@ export default function RestoraDatabases({
             </div>
 
             <Tabs value={currentTab} onValueChange={handleTabChange} className='flex-1 flex flex-col space-y-6'>
-              <div className="border-b border-border/40">
-                  <TabsList className="h-9 w-auto bg-transparent p-0">
-                    <TabsTrigger 
-                        value='backups' 
-                        className="relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
-                    >
-                        Backups
-                    </TabsTrigger>
-                    <TabsTrigger 
-                        value='restores'
-                        className="relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
-                    >
-                        Restores
-                    </TabsTrigger>
-                    <TabsTrigger 
-                        value='settings'
-                        className="relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
-                    >
-                        Settings
-                    </TabsTrigger>
-                  </TabsList>
+              <div className='border-b border-border/40'>
+                <TabsList className='h-9 w-auto bg-transparent p-0'>
+                  <TabsTrigger value='backups' className={tabTriggerClass}>
+                    Backups
+                  </TabsTrigger>
+                  <TabsTrigger value='restores' className={tabTriggerClass}>
+                    Restores
+                  </TabsTrigger>
+                  <TabsTrigger value='settings' className={tabTriggerClass}>
+                    Settings
+                  </TabsTrigger>
+                </TabsList>
               </div>
 
-              <TabsContent value='backups' className='space-y-6 mt-0 flex-1 flex flex-col min-h-0'>
-                <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
-                  <StatCard title='Total Backups' value={stats?.totalBackups ?? 0} subtitle='all time' />
-                  <StatCard title='Successful' value={stats?.successfulBackups ?? 0} subtitle='completed' />
-                  <StatCard title='Latest Size' value={formatBytes(stats?.latestBackupSize || 0)} subtitle='Today, 03:00 AM' />
-                  <StatCard title='Avg Duration' value={formatDuration(stats?.avgDuration || 0)} subtitle='last 7 days' />
-                </div>
-
-                <div className="flex-1 rounded-md border border-border bg-card">
-                    <div className="p-4 border-b border-border/40 flex items-center justify-between">
-                        <h3 className="font-semibold text-sm">Backup history</h3>
-                        <Badge variant="secondary">{backups.length} backups</Badge>
-                    </div>
-                    <DataTable<RawBackup>
-                        columns={backupColumns}
-                        data={backups}
-                        emptyMessage='No backups yet.'
-                    />
-                </div>
-              </TabsContent>
-              
-              <TabsContent value='restores'>
-                 <div className="flex-1 rounded-md border border-border bg-card p-8 text-center text-muted-foreground">
-                    Restores content here...
-                 </div>
+              <TabsContent value='backups' className='mt-0 flex-1 flex flex-col min-h-0'>
+                <DatabaseBackupsTab
+                  backups={backups}
+                  stats={stats ?? null}
+                  onRestoreClick={() => setRestoreOpen(true)}
+                />
               </TabsContent>
 
-               <TabsContent value='settings'>
-                 <div className="flex-1 rounded-md border border-border bg-card p-8 text-center text-muted-foreground">
-                    Settings content here...
-                 </div>
+              <TabsContent value='restores' className='mt-0 flex-1 flex flex-col min-h-0'>
+                <DatabaseRestoresTab restores={restores} />
+              </TabsContent>
+
+              <TabsContent value='settings' className='mt-0'>
+                <DatabaseSettingsTab
+                  database={selectedDatabase ?? null}
+                  typeLabel={typeInfo?.label ?? '—'}
+                  onTestConnection={() => toast.info('Test connection not yet implemented')}
+                  onRemoveDatabase={() => selectedDatabase && setDeleteId(selectedDatabase.id)}
+                />
               </TabsContent>
             </Tabs>
           </div>
@@ -350,6 +265,19 @@ export default function RestoraDatabases({
           onOpenChange={setRestoreOpen}
           databaseLabel={selectedDatabase?.name || selectedDatabase?.databaseName || 'database'}
           backupOptions={backupOptions}
+        />
+
+        <BaseModal
+          open={!!deleteId}
+          onOpenChange={(open) => !open && setDeleteId(null)}
+          title='Remove database'
+          description='This database connection will be removed. Backups that used this database will also be removed. This cannot be undone.'
+          primaryText='Remove'
+          secondaryText='Cancel'
+          primaryVariant='destructive'
+          isLoading={deleteMutation.isPending}
+          onPrimaryAction={() => { if (deleteId) deleteMutation.mutate(deleteId) }}
+          onSecondaryAction={() => setDeleteId(null)}
         />
       </>
     </DashboardPaneLayout>

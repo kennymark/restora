@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react'
 import {
   Bell,
+  Building2,
   ChevronsUpDown,
   Database,
   FolderOutput,
@@ -63,6 +64,7 @@ const appNavSections: NavSection[] = [
   {
     label: 'App',
     items: [
+      { title: 'Workspace', href: '/teams', icon: <Building2 className='h-4 w-4' /> },
       { title: 'Settings', href: '/settings', icon: <Settings className='h-4 w-4' /> },
     ],
   },

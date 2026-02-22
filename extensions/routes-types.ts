@@ -44,7 +44,8 @@ export const API_ROUTES = {
     '/user/account',
     '/notifications/:id',
     '/notifiers/:id',
-    '/destinations/:id'] as const,
+    '/destinations/:id',
+    '/databases/:id'] as const,
 };
 
 type ReplaceParam<T extends string> =

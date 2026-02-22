@@ -136,4 +136,14 @@ export default class RestoraDatabasesController {
 
     return response.created({ data: { database } })
   }
+
+  async destroy({ params, response, auth }: HttpContext) {
+    const database = await Database.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    await database.delete()
+    return response.noContent()
+  }
 }
