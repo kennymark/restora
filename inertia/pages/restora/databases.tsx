@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { AddDatabaseModal } from '@/components/restora/add-database-modal'
 import { CreateBackupModal } from '@/components/restora/create-backup-modal'
 import { DatabaseBackupsTab } from '@/components/restora/database-backups-tab'
@@ -128,25 +129,16 @@ export default function RestoraDatabases({
           onAddClick={() => setAddDatabaseOpen(true)}>
           {databases.map((d) => {
             const info = getDatabaseTypeInfo(d.type || 'postgres')
-            const isSelected = selectedDatabaseId === d.id
             return (
-              <button
-                type='button'
+              <PaneListItem
                 key={d.id}
+                isSelected={selectedDatabaseId === d.id}
                 onClick={() => handleSelectDatabase(d.id)}
-                className={cn(
-                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                  isSelected ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                )}>
-                <div className={cn('flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold', info.color)}>
-                  {info.initials}
-                </div>
-                <div className='flex flex-col gap-0.5 overflow-hidden'>
-                  <span className='truncate leading-none'>{d.name || d.databaseName}</span>
-                  <span className='text-[10px] text-muted-foreground truncate leading-none'>{info.label}</span>
-                </div>
-                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-              </button>
+                icon={<span className='text-[10px] font-bold'>{info.initials}</span>}
+                iconClassName={info.color}
+                title={d.name || d.databaseName}
+                subtitle={info.label}
+              />
             )
           })}
         </EntityPane>

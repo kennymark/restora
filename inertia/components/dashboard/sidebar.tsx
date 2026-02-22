@@ -242,12 +242,11 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
       <div className='flex h-14 items-center px-3'>
         <div className='flex flex-1 items-center gap-2'>
           <Link href='/' className='flex items-center gap-2'>
-            <div className='flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold'>
-              R
-            </div>
-            {(isOpen || isMobile) && (
-              <span className='text-sm font-semibold tracking-tight'>Restora</span>
-            )}
+            <img
+              src='/logo.svg'
+              alt='Restora'
+              className={cn('h-20 object-contain', (isOpen || isMobile) ? 'w-auto' : 'w-10')}
+            />
           </Link>
         </div>
         {!isMobile && (

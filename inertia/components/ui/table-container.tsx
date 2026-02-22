@@ -30,7 +30,7 @@ export function TableContainer({
   return (
     <div
       className={cn(
-        'rounded-md border border-border bg-card overflow-hidden',
+        'rounded-md border border-border bg-card overflow-hidden p-4',
         fill && 'flex-1 flex flex-col min-h-0',
         className,
       )}>

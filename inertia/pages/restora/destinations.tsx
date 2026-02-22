@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -164,33 +165,16 @@ export default function RestoraDestinations({
           {destinations.map((d) => {
             const info = getProviderInfo(d.provider)
             const Icon = info.icon
-            const isSelected = selectedDestinationId === d.id
             return (
-              <button
-                type='button'
+              <PaneListItem
                 key={d.id}
+                isSelected={selectedDestinationId === d.id}
                 onClick={() => handleSelectDestination(d.id)}
-                className={cn(
-                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                  isSelected
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                )}>
-                <div
-                  className={cn(
-                    'flex h-8 w-8 items-center justify-center rounded shrink-0',
-                    info.color,
-                  )}>
-                  <Icon className='h-4 w-4' />
-                </div>
-                <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
-                  <span className='truncate leading-none'>{d.name}</span>
-                  <span className='text-[10px] text-muted-foreground truncate leading-none'>
-                    {info.label} · — GB
-                  </span>
-                </div>
-                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
-              </button>
+                icon={<Icon className='h-4 w-4' />}
+                iconClassName={info.color}
+                title={d.name}
+                subtitle={`${info.label} · — GB`}
+              />
             )
           })}
         </EntityPane>

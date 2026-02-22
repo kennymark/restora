@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react'
 import { useQuery } from '@tanstack/react-query'
 import { Activity, Clock, FileEdit, Plus, Trash2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { AppCard } from '@/components/ui/app-card'
+import { Badge } from '@/components/ui/badge'
 import { Loading } from '@/components/ui/loading'
 import { timeAgo } from '@/lib/date'
 import api from '@/lib/http'
@@ -86,9 +86,8 @@ export function ActivityLogs() {
         {data.audits.map((audit) => (
           <div key={audit.id} className='flex items-start gap-3'>
             <div
-              className={`flex items-center justify-center h-8 w-8 rounded-full ${
-                eventColors[audit.event] || 'bg-gray-500/10 text-gray-500'
-              }`}>
+              className={`flex items-center justify-center h-8 w-8 rounded-full ${eventColors[audit.event] || 'bg-gray-500/10 text-gray-500'
+                }`}>
               {eventIcons[audit.event] || <Activity className='h-4 w-4' />}
             </div>
             <div className='flex-1 min-w-0'>

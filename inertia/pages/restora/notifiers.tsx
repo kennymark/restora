@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
+import { PaneListItem } from '@/components/dashboard/pane-list-item'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -208,29 +209,16 @@ export default function RestoraNotifiers({
           {notifiers.map((n) => {
             const info = getNotifierTypeInfo(n.type)
             const Icon = info.icon
-            const isSelected = selectedNotifierId === n.id
             return (
-              <button
-                type='button'
+              <PaneListItem
                 key={n.id}
+                isSelected={selectedNotifierId === n.id}
                 onClick={() => handleSelectNotifier(n.id)}
-                className={cn(
-                  'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                  isSelected
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                )}>
-                <div className={cn('flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold', info.color)}>
-                  <Icon className='h-4 w-4' />
-                </div>
-                <div className='flex flex-col gap-0.5 overflow-hidden min-w-0'>
-                  <span className='truncate leading-none'>{n.name}</span>
-                  <span className='text-[10px] text-muted-foreground truncate leading-none'>
-                    {info.label} 0 events
-                  </span>
-                </div>
-                <div className='ml-auto h-1.5 w-1.5 rounded-full bg-quick-action-green shrink-0' />
-              </button>
+                icon={<Icon className='h-4 w-4' />}
+                iconClassName={info.color}
+                title={n.name}
+                subtitle={`${info.label} 0 events`}
+              />
             )
           })}
         </EntityPane>
