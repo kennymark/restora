@@ -18,6 +18,7 @@ export default class RestoraNotifiersController {
     return inertia.render('restora/notifiers', {
       notifiers,
       selectedNotifierId,
+      notifierEvents: [], // TODO: load notifier delivery events for selectedNotifierId when API exists
     })
   }
 

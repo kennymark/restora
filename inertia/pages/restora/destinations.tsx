@@ -222,18 +222,7 @@ export default function RestoraDestinations({
             </Button>
           </div>
 
-          <Tabs defaultValue='storage' className='w-full'>
-            <div className='border-b border-border/40'>
-              <TabsList className='h-9 w-auto bg-transparent p-0'>
-                <TabsTrigger
-                  value='storage'
-                  className='relative h-9 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none'>
-                  Storage
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value='storage' className='mt-4 flex-1 min-h-0'>
-              {!selectedDestinationId ? (
+        {!selectedDestinationId ? (
                 <div className='flex h-full flex-col items-center justify-center space-y-4'>
                   <div className='rounded-full bg-muted p-4'>
                     <FolderOutput className='h-8 w-8 text-muted-foreground' />
@@ -392,11 +381,9 @@ export default function RestoraDestinations({
                         Destination settings.
                       </div>
                     </TabsContent>
-                  </Tabs>
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
+            </Tabs>
+          </div>
+        )}
         </div>
 
         <BaseModal

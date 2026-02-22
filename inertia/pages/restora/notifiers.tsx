@@ -1,19 +1,20 @@
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { Head, router } from '@inertiajs/react'
 import { useMutation } from '@tanstack/react-query'
+import { Bell, Link2, MessageSquare, Plus, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import {
-  Bell,
-  Link2,
-  MessageSquare,
-  Plus,
-  Send,
-  Trash2,
-} from 'lucide-react'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
-import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
-import api from '@/lib/http'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -45,16 +46,8 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
+import api from '@/lib/http'
 import { cn } from '@/lib/utils'
 
 type NotifierRow = {
@@ -64,9 +57,18 @@ type NotifierRow = {
   createdAt: string
 }
 
+type NotifierEventRow = {
+  id: string
+  eventType: string
+  databaseName: string
+  time: string
+  deliveryStatus: 'delivered' | 'failed'
+}
+
 interface NotifiersProps extends SharedProps {
   notifiers: NotifierRow[]
   selectedNotifierId: string | null
+  notifierEvents?: NotifierEventRow[]
 }
 
 type NotifierType = 'slack' | 'telegram' | 'webhook'
@@ -113,9 +115,18 @@ const TRIGGER_EVENTS = [
   { key: 'restore.failed', label: 'restore.failed', dot: 'bg-quick-action-orange' },
 ] as const
 
+function eventBadgeVariant(
+  eventType: string,
+): 'success' | 'error' | 'warning' | 'secondary' {
+  if (eventType.includes('success')) return 'success'
+  if (eventType.includes('failed')) return 'error'
+  return 'warning'
+}
+
 export default function RestoraNotifiers({
   notifiers,
   selectedNotifierId,
+  notifierEvents = [],
 }: NotifiersProps) {
   const [addOpen, setAddOpen] = useState(false)
   const [type, setType] = useState<NotifierType>('webhook')
@@ -205,9 +216,7 @@ export default function RestoraNotifiers({
   }
 
   const selectedNotifier = notifiers.find((n) => n.id === selectedNotifierId)
-  const selectedTypeInfo = selectedNotifier
-    ? getNotifierTypeInfo(selectedNotifier.type)
-    : null
+  const selectedTypeInfo = selectedNotifier ? getNotifierTypeInfo(selectedNotifier.type) : null
   const enabledCount = Object.values(triggerEnabled).filter(Boolean).length
 
   return (
@@ -278,8 +287,7 @@ export default function RestoraNotifiers({
             <div className='text-center'>
               <h3 className='font-semibold text-lg'>Select a notifier</h3>
               <p className='text-muted-foreground text-sm max-w-sm mt-1'>
-                Select a notifier from the sidebar to view its details, events, and
-                settings.
+                Select a notifier from the sidebar to view its details, events, and settings.
               </p>
             </div>
           </div>
@@ -298,16 +306,15 @@ export default function RestoraNotifiers({
                 )}
                 <div>
                   <div className='flex items-center gap-2'>
-                    <h1 className='text-xl font-bold tracking-tight'>
-                      {selectedNotifier?.name}
-                    </h1>
+                    <h1 className='text-xl font-bold tracking-tight'>{selectedNotifier?.name}</h1>
                     <Badge variant='success' className='gap-1.5 font-normal px-2.5 py-1'>
                       <div className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
                       Active
                     </Badge>
                   </div>
                   <p className='text-sm text-muted-foreground'>
-                    {selectedTypeInfo?.label} #{selectedNotifier?.name?.toLowerCase().replace(/\s+/g, '-') ?? 'alerts'}
+                    {selectedTypeInfo?.label} #
+                    {selectedNotifier?.name?.toLowerCase().replace(/\s+/g, '-') ?? 'alerts'}
                   </p>
                 </div>
               </div>
@@ -390,13 +397,9 @@ export default function RestoraNotifiers({
                   </div>
                   <div className='p-4 space-y-3'>
                     {TRIGGER_EVENTS.map((ev) => (
-                      <div
-                        key={ev.key}
-                        className='flex items-center justify-between gap-4'>
+                      <div key={ev.key} className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                          <div
-                            className={cn('h-2 w-2 rounded-full shrink-0', ev.dot)}
-                          />
+                          <div className={cn('h-2 w-2 rounded-full shrink-0', ev.dot)} />
                           <span className='font-mono text-sm'>{ev.label}</span>
                         </div>
                         <Switch
@@ -426,9 +429,7 @@ export default function RestoraNotifiers({
                     </TableHeader>
                     <TableBody>
                       <TableRow>
-                        <TableCell
-                          colSpan={4}
-                          className='text-center text-muted-foreground py-8'>
+                        <TableCell colSpan={4} className='text-center text-muted-foreground py-8'>
                           No deliveries yet.
                         </TableCell>
                       </TableRow>
@@ -439,6 +440,10 @@ export default function RestoraNotifiers({
 
               <TabsContent value='events' className='mt-0'>
                 <div className='rounded-md border border-border bg-card overflow-hidden'>
+                  <div className='p-4 border-b border-border/40 flex items-center justify-between'>
+                    <h3 className='font-semibold text-sm'>Notifier events</h3>
+                    <Badge variant='secondary'>{notifierEvents.length} events</Badge>
+                  </div>
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -449,81 +454,44 @@ export default function RestoraNotifiers({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      <TableRow>
-                        <TableCell className='font-mono'>
-                          <Badge variant='success' className='font-mono text-xs font-normal'>
-                            backup.success
-                          </Badge>
-                        </TableCell>
-                        <TableCell className='text-sm'>prod-postgres</TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>2m ago</TableCell>
-                        <TableCell className='text-sm'>
-                          <span className='inline-flex items-center gap-1.5'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-                            Delivered
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell className='font-mono'>
-                          <Badge variant='success' className='font-mono text-xs font-normal'>
-                            backup.success
-                          </Badge>
-                        </TableCell>
-                        <TableCell className='text-sm'>analytics-pg</TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>3m ago</TableCell>
-                        <TableCell className='text-sm'>
-                          <span className='inline-flex items-center gap-1.5'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-                            Delivered
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell className='font-mono'>
-                          <Badge variant='warning' className='font-mono text-xs font-normal'>
-                            restore.failed
-                          </Badge>
-                        </TableCell>
-                        <TableCell className='text-sm'>staging-db</TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>1h ago</TableCell>
-                        <TableCell className='text-sm'>
-                          <span className='inline-flex items-center gap-1.5'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-                            Delivered
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell className='font-mono'>
-                          <Badge variant='error' className='font-mono text-xs font-normal'>
-                            backup.failed
-                          </Badge>
-                        </TableCell>
-                        <TableCell className='text-sm'>mysql-legacy</TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>4h ago</TableCell>
-                        <TableCell className='text-sm'>
-                          <span className='inline-flex items-center gap-1.5 text-quick-action-red'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-red' />
-                            Failed
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell className='font-mono'>
-                          <Badge variant='success' className='font-mono text-xs font-normal'>
-                            backup.success
-                          </Badge>
-                        </TableCell>
-                        <TableCell className='text-sm'>mongo-logs</TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>6h ago</TableCell>
-                        <TableCell className='text-sm'>
-                          <span className='inline-flex items-center gap-1.5'>
-                            <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
-                            Delivered
-                          </span>
-                        </TableCell>
-                      </TableRow>
+                      {notifierEvents.length === 0 ? (
+                        <TableRow>
+                          <TableCell
+                            colSpan={4}
+                            className='text-center text-muted-foreground py-8'>
+                            No events yet.
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        notifierEvents.map((ev) => (
+                          <TableRow key={ev.id}>
+                            <TableCell className='font-mono'>
+                              <Badge
+                                variant={eventBadgeVariant(ev.eventType)}
+                                className='font-mono text-xs font-normal'>
+                                {ev.eventType}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className='text-sm'>{ev.databaseName}</TableCell>
+                            <TableCell className='text-sm text-muted-foreground'>
+                              {ev.time}
+                            </TableCell>
+                            <TableCell className='text-sm'>
+                              {ev.deliveryStatus === 'delivered' ? (
+                                <span className='inline-flex items-center gap-1.5'>
+                                  <span className='h-1.5 w-1.5 rounded-full bg-quick-action-green' />
+                                  Delivered
+                                </span>
+                              ) : (
+                                <span className='inline-flex items-center gap-1.5 text-quick-action-red'>
+                                  <span className='h-1.5 w-1.5 rounded-full bg-quick-action-red' />
+                                  Failed
+                                </span>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
                     </TableBody>
                   </Table>
                 </div>
@@ -664,9 +632,8 @@ export default function RestoraNotifiers({
             <DialogHeader>
               <DialogTitle>Add Notifier</DialogTitle>
               <DialogDescription>
-                Choose where to send events (backup/restore success or failure).
-                Slack and Telegram use their webhook/bot APIs; Webhook sends JSON
-                to any URL.
+                Choose where to send events (backup/restore success or failure). Slack and Telegram
+                use their webhook/bot APIs; Webhook sends JSON to any URL.
               </DialogDescription>
             </DialogHeader>
             <div className='grid gap-4 py-4'>
@@ -729,8 +696,8 @@ export default function RestoraNotifiers({
                     />
                   </div>
                   <p className='text-xs text-muted-foreground'>
-                    Create a bot with @BotFather and start a chat; use getUpdates or
-                    @userinfobot to get the chat ID.
+                    Create a bot with @BotFather and start a chat; use getUpdates or @userinfobot to
+                    get the chat ID.
                   </p>
                 </>
               )}
@@ -750,9 +717,7 @@ export default function RestoraNotifiers({
                     <Label>HTTP Method</Label>
                     <Select
                       value={method}
-                      onValueChange={(v) =>
-                        setMethod(v as 'POST' | 'PUT' | 'PATCH')
-                      }>
+                      onValueChange={(v) => setMethod(v as 'POST' | 'PUT' | 'PATCH')}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
