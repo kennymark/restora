@@ -1,7 +1,10 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import encryption from '@adonisjs/core/services/encryption'
 import Notifier from '#models/notifier'
-import { createNotifierValidator } from '#validators/notifier'
+import {
+  createNotifierValidator,
+  updateNotifierTriggerEventsValidator,
+} from '#validators/notifier'
 
 export default class RestoraNotifiersController {
   async index({ inertia, auth, request }: HttpContext) {
@@ -55,6 +58,20 @@ export default class RestoraNotifiersController {
     })
 
     return response.created({ data: { notifier } })
+  }
+
+  async update({ params, request, response, auth }: HttpContext) {
+    const notifier = await Notifier.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    const { triggerEvents } = await request.validateUsing(
+      updateNotifierTriggerEventsValidator,
+    )
+    notifier.triggerEvents = triggerEvents
+    await notifier.save()
+    return response.ok({ data: { notifier: notifier.serialize() } })
   }
 
   async destroy({ params, response, auth }: HttpContext) {

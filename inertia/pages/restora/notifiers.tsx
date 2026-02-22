@@ -2,7 +2,7 @@ import type { SharedProps } from '@adonisjs/inertia/types'
 import { Head, router } from '@inertiajs/react'
 import { useMutation } from '@tanstack/react-query'
 import { Bell, Link2, MessageSquare, Plus, Send, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
@@ -37,6 +37,7 @@ type NotifierRow = {
   type: string
   name: string
   createdAt: string
+  triggerEvents?: string[]
 }
 
 type NotifierEventRow = {
@@ -120,12 +121,25 @@ export default function RestoraNotifiers({
   const [method, setMethod] = useState<'POST' | 'PUT' | 'PATCH'>('POST')
   const [headersJson, setHeadersJson] = useState('')
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [triggerEnabled, setTriggerEnabled] = useState<Record<string, boolean>>({
-    'backup.success': true,
-    'backup.failed': true,
-    'restore.success': true,
-    'restore.failed': true,
-  })
+
+  const selectedNotifierForTriggers = notifiers.find((n) => n.id === selectedNotifierId)
+  const buildTriggerState = (notifier: NotifierRow | undefined): Record<string, boolean> => {
+    const keys = TRIGGER_EVENTS.map((e) => e.key)
+    const enabled = notifier?.triggerEvents ?? keys
+    return Object.fromEntries(keys.map((k) => [k, enabled.includes(k)]))
+  }
+  const [triggerEnabled, setTriggerEnabled] = useState<Record<string, boolean>>(() =>
+    buildTriggerState(selectedNotifierForTriggers),
+  )
+
+  useEffect(() => {
+    const notifier = notifiers.find((n) => n.id === selectedNotifierId)
+    const keys = TRIGGER_EVENTS.map((e) => e.key)
+    const enabled = notifier?.triggerEvents ?? keys
+    setTriggerEnabled(
+      Object.fromEntries(keys.map((k) => [k, enabled.includes(k)])),
+    )
+  }, [selectedNotifierId, notifiers])
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateNotifierPayload) =>
@@ -152,6 +166,31 @@ export default function RestoraNotifiers({
       toast.error(serverErrorResponder(err) ?? 'Failed to remove notifier')
     },
   })
+
+  const updateTriggerEventsMutation = useMutation({
+    mutationFn: ({
+      id,
+      triggerEvents,
+    }: {
+      id: string
+      triggerEvents: string[]
+    }) => api.put(`/notifiers/${id}`, { triggerEvents }),
+    onSuccess: () => {
+      toast.success('Trigger events saved')
+      router.reload()
+    },
+    onError: (err: ServerErrorResponse) => {
+      toast.error(serverErrorResponder(err) ?? 'Failed to save trigger events')
+    },
+  })
+
+  function handleSaveTriggerEvents() {
+    if (!selectedNotifierId) return
+    const triggerEvents = Object.entries(triggerEnabled)
+      .filter(([, v]) => v)
+      .map(([k]) => k)
+    updateTriggerEventsMutation.mutate({ id: selectedNotifierId, triggerEvents })
+  }
 
   function resetForm() {
     setName('')
@@ -286,7 +325,18 @@ export default function RestoraNotifiers({
 
                 <TableContainer
                   title='Trigger events'
-                  headerRight={<Badge variant='secondary'>{enabledCount} enabled</Badge>}>
+                  headerRight={
+                    <div className='flex items-center gap-2'>
+                      <Badge variant='secondary'>{enabledCount} enabled</Badge>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={handleSaveTriggerEvents}
+                        disabled={updateTriggerEventsMutation.isPending}>
+                        {updateTriggerEventsMutation.isPending ? 'Saving…' : 'Save'}
+                      </Button>
+                    </div>
+                  }>
                   <div className='p-4 space-y-3'>
                     {TRIGGER_EVENTS.map((ev) => (
                       <div key={ev.key} className='flex items-center justify-between gap-4'>
@@ -477,8 +527,10 @@ export default function RestoraNotifiers({
                     </div>
                   </div>
                   <div className='flex items-center gap-2 pt-2'>
-                    <Button onClick={() => toast.info('Save not yet implemented')}>
-                      Save changes
+                    <Button
+                      onClick={handleSaveTriggerEvents}
+                      disabled={updateTriggerEventsMutation.isPending}>
+                      {updateTriggerEventsMutation.isPending ? 'Saving…' : 'Save changes'}
                     </Button>
                     <Button
                       variant='outline'

@@ -1,10 +1,14 @@
 import { join } from 'node:path'
+import app from '@adonisjs/core/services/app'
 import encryption from '@adonisjs/core/services/encryption'
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
 import { worker } from '#boss/base'
 import Backup from '#models/backup'
 import { pgDump } from '#services/pg_backup_service'
+
+/** Default backup directory when destination has no path (writable by the app). */
+const DEFAULT_BACKUP_PATH = app.makePath('storage/backups')
 
 async function runBackupWork(payload: { backupId: string }) {
   const backup = await Backup.query()
@@ -22,7 +26,9 @@ async function runBackupWork(payload: { backupId: string }) {
     dest.configEncrypted != null && dest.configEncrypted !== ''
       ? (encryption.decrypt(dest.configEncrypted) as Record<string, string>)
       : {}
-  const basePath = config.path ?? '/var/backups'
+  const basePath = (config.path?.trim() && config.path.trim().length > 0)
+    ? config.path.trim()
+    : DEFAULT_BACKUP_PATH
   const outputPath = join(basePath, `${backup.id}.dump`)
 
   await backup.merge({ status: 'running' }).save()
@@ -43,7 +49,6 @@ async function runBackupWork(payload: { backupId: string }) {
       })
       .save()
   } catch (err) {
-    console.log(err)
     await backup.merge({ status: 'failed' }).save()
     throw err
   }
