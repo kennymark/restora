@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@source "../../inertia/app/app.css";
+
+/* ================================
+   Tailwind v4 Theme Tokens
+   ================================ */
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius: var(--radius);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Quick actions */
+  --color-quick-action-blue: var(--quick-action-blue);
+  --color-quick-action-blue-bg: var(--quick-action-blue-bg);
+  --color-quick-action-green: var(--quick-action-green);
+  --color-quick-action-green-bg: var(--quick-action-green-bg);
+  --color-quick-action-orange: var(--quick-action-orange);
+  --color-quick-action-orange-bg: var(--quick-action-orange-bg);
+  --color-quick-action-cyan: var(--quick-action-cyan);
+  --color-quick-action-cyan-bg: var(--quick-action-cyan-bg);
+  --color-quick-action-indigo: var(--quick-action-indigo);
+  --color-quick-action-indigo-bg: var(--quick-action-indigo-bg);
+  --color-quick-action-red: var(--quick-action-red);
+  --color-quick-action-red-bg: var(--quick-action-red-bg);
+
+  /* Sidebar */
+  --color-sidebar-background: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ================================
+   Base Layer
+   ================================ */
+@layer base {
+  html.dashboard-shell,
+  body.dashboard-shell {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ================================
+     Light Theme (Linear-inspired)
+     ================================ */
+  :root {
+    /* Core */
+    --background: #f4f5f8;
+    --foreground: #16181d;
+
+    /* Surfaces */
+    --card: #ffffff;
+    --card-foreground: #16181d;
+    --popover: #ffffff;
+    --popover-foreground: #16181d;
+
+    /* Brand – Linear Magic Blue */
+    --primary: #5e6ad2;
+    --primary-foreground: #ffffff;
+    --accent: #e8e9f4;
+    --accent-foreground: #2d2d2d;
+
+    /* UI */
+    --secondary: #ebecf0;
+    --secondary-foreground: #16181d;
+    --muted: #f4f5f8;
+    --muted-foreground: #6b6f76;
+
+    --border: #dcdfe4;
+    --input: #dcdfe4;
+    --ring: #5e6ad2;
+
+    --destructive: #e5484d;
+    --destructive-foreground: #ffffff;
+
+    --radius: 0.375rem;
+
+    /* Charts */
+    --chart-1: #5e6ad2;
+    --chart-2: #26a269;
+    --chart-3: #0090ff;
+    --chart-4: #e68619;
+    --chart-5: #c644fc;
+
+    /* Quick actions */
+    --quick-action-blue: #0090ff;
+    --quick-action-blue-bg: rgba(0, 144, 255, 0.1);
+    --quick-action-green: #26a269;
+    --quick-action-green-bg: rgba(38, 162, 105, 0.1);
+    --quick-action-orange: #e68619;
+    --quick-action-orange-bg: rgba(230, 134, 25, 0.1);
+    --quick-action-cyan: #00b4d8;
+    --quick-action-cyan-bg: rgba(0, 180, 216, 0.1);
+    --quick-action-indigo: #5e6ad2;
+    --quick-action-indigo-bg: rgba(94, 106, 210, 0.12);
+    --quick-action-red: #e5484d;
+    --quick-action-red-bg: rgba(229, 72, 77, 0.1);
+
+    /* Sidebar */
+    --sidebar-background: #ffffff;
+    --sidebar-foreground: #16181d;
+    --sidebar-primary: #5e6ad2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #ebecf0;
+    --sidebar-accent-foreground: #16181d;
+    --sidebar-border: #dcdfe4;
+    --sidebar-ring: #5e6ad2;
+  }
+
+  /* ================================
+     Dark Theme (Linear-inspired)
+     ================================ */
+  .dark {
+    /* Core – near-black like Linear */
+    --background: #0d0d0d;
+    --foreground: #ededed;
+
+    /* Surfaces */
+    --card: #161616;
+    --card-foreground: #ededed;
+    --popover: #1c1c1c;
+    --popover-foreground: #ededed;
+
+    /* Brand – Linear Magic Blue */
+    --primary: #5e6ad2;
+    --primary-foreground: #ffffff;
+    --accent: #2a2a2a;
+    --accent-foreground: #ededed;
+
+    /* UI */
+    --secondary: #222326;
+    --secondary-foreground: #ededed;
+    --muted: #1c1c1c;
+    --muted-foreground: #8b8b8b;
+
+    --border: #2a2a2a;
+    --input: #2a2a2a;
+    --ring: #5e6ad2;
+
+    --destructive: #e5484d;
+    --destructive-foreground: #ffffff;
+
+    /* Charts */
+    --chart-1: #7b7ff2;
+    --chart-2: #3fb950;
+    --chart-3: #58a6ff;
+    --chart-4: #d29922;
+    --chart-5: #bc8cff;
+
+    /* Quick actions */
+    --quick-action-blue: #58a6ff;
+    --quick-action-blue-bg: rgba(88, 166, 255, 0.12);
+    --quick-action-green: #3fb950;
+    --quick-action-green-bg: rgba(63, 185, 80, 0.12);
+    --quick-action-orange: #d29922;
+    --quick-action-orange-bg: rgba(210, 153, 34, 0.12);
+    --quick-action-cyan: #39c5cf;
+    --quick-action-cyan-bg: rgba(57, 197, 207, 0.12);
+    --quick-action-indigo: #7b7ff2;
+    --quick-action-indigo-bg: rgba(123, 127, 242, 0.12);
+    --quick-action-red: #f85149;
+    --quick-action-red-bg: rgba(248, 81, 73, 0.12);
+
+    /* Sidebar – same dark as Linear */
+    --sidebar-background: #0d0d0d;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #5e6ad2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #222326;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #2a2a2a;
+    --sidebar-ring: #5e6ad2;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
