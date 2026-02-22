@@ -3,13 +3,52 @@ import encryption from '@adonisjs/core/services/encryption'
 import Destination from '#models/destination'
 import { createDestinationValidator } from '#validators/destination'
 
+function getConfigDisplay(
+  provider: string,
+  config: Record<string, string>,
+): Record<string, string> {
+  if (provider === 'local') {
+    return { path: config.path ?? '/var/backups' }
+  }
+  return {
+    provider: 'S3',
+    bucket: config.bucket ?? '—',
+    region: config.region ?? '—',
+    endpoint: config.endpoint ?? 'https://s3.amazonaws.com',
+    path: config.path ?? '/backups',
+  }
+}
+
 export default class RestoraDestinationsController {
-  async index({ inertia, auth }: HttpContext) {
+  async index({ inertia, auth, request }: HttpContext) {
     const destinations = await Destination.query()
       .where('created_by_user_id', auth.user!.id)
       .orderBy('created_at', 'desc')
 
-    return inertia.render('restora/destinations', { destinations })
+    const destinationId = request.qs().destinationId
+    const selectedDestinationId =
+      typeof destinationId === 'string' && destinationId.length > 0
+        ? destinations.find((d) => d.id === destinationId)?.id ?? null
+        : null
+
+    let configDisplay: Record<string, string> | null = null
+    if (selectedDestinationId) {
+      const dest = destinations.find((d) => d.id === selectedDestinationId)
+      if (dest?.configEncrypted) {
+        try {
+          const config = encryption.decrypt(dest.configEncrypted) as Record<string, string>
+          configDisplay = getConfigDisplay(dest.provider, config)
+        } catch {
+          configDisplay = {}
+        }
+      }
+    }
+
+    return inertia.render('restora/destinations', {
+      destinations,
+      selectedDestinationId,
+      configDisplay,
+    })
   }
 
   async store({ request, response, auth }: HttpContext) {
@@ -37,5 +76,15 @@ export default class RestoraDestinationsController {
     })
 
     return response.created({ data: { destination } })
+  }
+
+  async destroy({ params, response, auth }: HttpContext) {
+    const destination = await Destination.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    await destination.delete()
+    return response.noContent()
   }
 }

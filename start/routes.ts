@@ -174,6 +174,7 @@ router
 router
   .group(() => {
     router.post('/', [RestoraDestinationsController, 'store'])
+    router.delete('/:id', [RestoraDestinationsController, 'destroy'])
   })
   .prefix('api/v1/destinations')
   .use(middleware.auth())

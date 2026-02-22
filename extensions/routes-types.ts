@@ -43,7 +43,8 @@ export const API_ROUTES = {
   DELETE: ['/user/avatar',
     '/user/account',
     '/notifications/:id',
-    '/notifiers/:id'] as const,
+    '/notifiers/:id',
+    '/destinations/:id'] as const,
 };
 
 type ReplaceParam<T extends string> =
