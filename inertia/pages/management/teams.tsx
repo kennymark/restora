@@ -31,7 +31,7 @@ const PAGE_OPTIONS: Array<{
   description: string
   required?: boolean
 }> = [
-  { key: 'dashboard', label: 'Dashboard', description: 'Overview + activity', required: true },
+  { key: 'dashboard', label: 'App home', description: 'Databases, destinations, notifiers', required: true },
   { key: 'users', label: 'Users', description: 'View users and user details' },
 ]
 
@@ -223,7 +223,7 @@ export default function AdminTeamsPage() {
                       })}
                     </div>
                     <p className='text-xs text-muted-foreground'>
-                      Dashboard is always included so invitees have a landing page.
+                      App home is always included so invitees have a landing page.
                     </p>
                   </div>
                 </Stack>

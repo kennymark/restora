@@ -42,7 +42,7 @@ function PublicNavbarActions({ extraActions }: { extraActions?: React.ReactNode 
       <div className='hidden md:flex items-center gap-2'>
         {isLoggedIn ? (
           <Button asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
-            <Link href='/dashboard'>Dashboard</Link>
+            <Link href='/databases'>App</Link>
           </Button>
         ) : (
           <Button asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
@@ -67,8 +67,8 @@ function PublicNavbarActions({ extraActions }: { extraActions?: React.ReactNode 
             <DropdownMenuItem onClick={() => router.visit('/contact')}>Contact</DropdownMenuItem>
             <DropdownMenuSeparator />
             {isLoggedIn ? (
-              <DropdownMenuItem onClick={() => router.visit('/dashboard')}>
-                Dashboard
+              <DropdownMenuItem onClick={() => router.visit('/databases')}>
+                App
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem onClick={() => router.visit('/login')}>Sign In</DropdownMenuItem>

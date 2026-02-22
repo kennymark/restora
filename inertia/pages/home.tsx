@@ -58,7 +58,7 @@ export default function Home(props: SharedProps) {
               <HStack spacing={3} className='flex-col sm:flex-row sm:items-center pt-2'>
                 {isLoggedIn ? (
                   <Button size='lg' asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
-                    <Link href='/dashboard'>Open dashboard</Link>
+                    <Link href='/databases'>Open app</Link>
                   </Button>
                 ) : (
                   <>
@@ -80,7 +80,7 @@ export default function Home(props: SharedProps) {
                 <span className='rounded-md border border-border bg-muted/50 px-2.5 py-1'>PostgreSQL</span>
                 <span className='rounded-md border border-border bg-muted/50 px-2.5 py-1'>Scheduled backups</span>
                 <span className='rounded-md border border-border bg-muted/50 px-2.5 py-1'>Restore</span>
-                <span className='rounded-md border border-border bg-muted/50 px-2.5 py-1'>Dashboard</span>
+                <span className='rounded-md border border-border bg-muted/50 px-2.5 py-1'>Databases</span>
               </HStack>
             </Stack>
 
@@ -169,7 +169,7 @@ export default function Home(props: SharedProps) {
             <HStack spacing={3} className='flex-col sm:flex-row shrink-0'>
               {isLoggedIn ? (
                 <Button size='lg' asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
-                  <Link href='/dashboard'>Open dashboard</Link>
+                  <Link href='/databases'>Open app</Link>
                 </Button>
               ) : (
                 <Button size='lg' asChild rightIcon={<ArrowRight className='h-4 w-4' />}>

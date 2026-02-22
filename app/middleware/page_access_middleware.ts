@@ -21,7 +21,7 @@ export default class AdminPageAccessMiddleware {
     const requiredKey = requiredPageKeyForPath(pathname)
     if (allowed.includes(requiredKey)) return next()
 
-    const redirectTo = allowed.map((k) => PAGE_KEY_TO_PATH[k]).find(Boolean) || '/dashboard'
+    const redirectTo = allowed.map((k) => PAGE_KEY_TO_PATH[k]).find(Boolean) || '/databases'
 
     if (ctx.request.url().startsWith('/api/')) {
       return ctx.response.forbidden({ error: 'You do not have access to this page.' })

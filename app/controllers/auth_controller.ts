@@ -28,7 +28,7 @@ export default class AuthController {
     session.put('lastActivity', now.toISO()!)
 
     const redirectTo =
-      referrer?.startsWith('/') && !referrer.startsWith('//') ? referrer : '/dashboard'
+      referrer?.startsWith('/') && !referrer.startsWith('//') ? referrer : '/databases'
 
     const hasWorkspace = await userHasAnyWorkspace(user.id)
     const finalRedirectTo = hasWorkspace ? redirectTo : '/onboarding/workspace'

@@ -84,8 +84,8 @@ export function CommandPalette() {
 
   const appNav: CommandEntry[] = [
     {
-      label: 'Dashboard',
-      href: '/dashboard',
+      label: 'Databases',
+      href: '/databases',
       icon: <LayoutDashboard className='mr-2 h-4 w-4' />,
       requires: 'dashboard',
     },

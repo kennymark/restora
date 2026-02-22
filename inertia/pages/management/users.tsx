@@ -83,7 +83,7 @@ export default function AdminUsers({ users }: AdminUsersProps) {
           description='Search and review accounts.'
           actions={
             <Button variant='outline' asChild>
-              <Link href='/dashboard'>Back to dashboard</Link>
+              <Link href='/databases'>Back to app</Link>
             </Button>
           }
         />

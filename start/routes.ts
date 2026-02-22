@@ -25,7 +25,6 @@ const NotificationsController = () => import('#controllers/notifications_control
 const AuditsController = () => import('#controllers/audits_controller')
 const TeamsController = () => import('#controllers/teams_controller')
 const TeamInvitationsController = () => import('#controllers/team_invitations_controller')
-const ManagementController = () => import('#controllers/management_controller')
 const ManagementUsersController = () => import('#controllers/management_users_controller')
 const ManagementTeamsController = () => import('#controllers/management_teams_controller')
 const SearchController = () => import('#controllers/search_controller')
@@ -39,11 +38,11 @@ router.on('/').renderInertia('home')
 router.on('/home').renderInertia('home')
 
 /**
- * Authenticated app pages (dashboard, users, teams, Restora).
+ * Authenticated app pages (users, teams, Restora).
  */
 router
   .group(() => {
-    router.get('/dashboard', [ManagementController, 'index'])
+    router.get('/dashboard', ({ response }) => response.redirect('/databases'))
     router.get('/users', [ManagementUsersController, 'index'])
     router.get('/users/:id/edit', [ManagementUsersController, 'edit'])
     router.get('/users/:id', [ManagementUsersController, 'show'])
@@ -253,7 +252,7 @@ router.get('/google/callback', async ({ ally, auth, response, session }) => {
   // @ts-expect-error - GoogleUser is the same as the type in the GoogleService
   const user = await new GoogleService().createOrLoginWithGoogle(googleUser)
   await auth.use('web').login(user)
-  return response.redirect('/dashboard')
+  return response.redirect('/databases')
 })
 
 transmit.registerRoutes()

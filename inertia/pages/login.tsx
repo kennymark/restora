@@ -48,7 +48,7 @@ export default function Login({ errors }: LoginProps) {
         description: 'You have been logged in successfully.',
       })
       const data = (response.data as { data?: { redirectTo?: string } }).data
-      router.visit(data?.redirectTo || '/dashboard')
+      router.visit(data?.redirectTo || '/databases')
     },
     onError: (err: ServerErrorResponse) => {
       const error = serverErrorResponder(err)

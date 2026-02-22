@@ -438,7 +438,7 @@ export default class TeamInvitationsController {
 
         return response.ok({
           message: 'You have joined the workspace.',
-          redirectTo: '/dashboard',
+          redirectTo: '/databases',
         })
       }
 
@@ -544,7 +544,7 @@ export default class TeamInvitationsController {
 
       return response.ok({
         message: 'Account created and workspace access granted successfully.',
-        redirectTo: '/dashboard',
+        redirectTo: '/databases',
       })
     } catch (error) {
       await trx.rollback()

@@ -51,7 +51,7 @@ export default class TeamsController {
 
     const activeWorkspaceId = await resolveActiveWorkspaceId(user.id)
     if (activeWorkspaceId) {
-      return response.redirect('/dashboard')
+      return response.redirect('/databases')
     }
 
     return inertia.render('workspaces/onboarding')

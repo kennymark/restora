@@ -52,9 +52,9 @@ test.group('Workspaces e2e', (group) => {
     await page.locator('input[name="name"]').fill('Workspace A')
     await page.locator('button[type="submit"]').click()
 
-    // Should redirect to dashboard after creating workspace
-    await page.waitForURL('/dashboard')
-    await page.assertPath('/dashboard')
+    // Should redirect to app (databases) after creating workspace
+    await page.waitForURL('/databases')
+    await page.assertPath('/databases')
 
     // Open workspace switcher and create another workspace
     await page.locator('button:has-text("Workspace A")').click()

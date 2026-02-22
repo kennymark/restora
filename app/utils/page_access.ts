@@ -3,7 +3,7 @@ export const PAGE_KEYS = ['dashboard', 'users'] as const
 export type PageKey = (typeof PAGE_KEYS)[number]
 
 export const PAGE_KEY_TO_PATH: Record<PageKey, string> = {
-  dashboard: '/dashboard',
+  dashboard: '/databases',
   users: '/users',
 }
 
@@ -12,7 +12,7 @@ export function requiredPageKeyForPath(pathname: string): PageKey {
     .replace(/^\/+/, '')
     .replace(/\/+$/, '')}`
 
-  if (path === '/dashboard') return 'dashboard'
+  if (path === '/databases') return 'dashboard'
   if (path.startsWith('/users')) return 'users'
   if (path.startsWith('/teams')) return 'dashboard'
 

@@ -21,7 +21,7 @@ export default function WorkspaceOnboardingPage() {
       }
 
       toast.success('Workspace created')
-      router.visit('/dashboard')
+      router.visit('/databases')
     },
     onError: () => {
       toast.error('Failed to create workspace')

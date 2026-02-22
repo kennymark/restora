@@ -175,7 +175,7 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
     const path = normalizePath(currentPath)
     const target = normalizePath(href)
 
-    if (target === '/dashboard') return path === target
+    if (target === '/databases') return path === target
 
     return path === target || path.startsWith(`${target}/`)
   }
