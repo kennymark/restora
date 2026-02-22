@@ -137,7 +137,7 @@ export function WorkspaceSwitcher({ collapsed = false }: WorkspaceSwitcherProps)
 
   return (
     <>
-      <div className='border-b p-3'>
+      <div className='p-3'>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
           <DropdownMenuContent align='start' className='w-64'>

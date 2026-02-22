@@ -26,9 +26,8 @@ async function runBackupWork(payload: { backupId: string }) {
     dest.configEncrypted != null && dest.configEncrypted !== ''
       ? (encryption.decrypt(dest.configEncrypted) as Record<string, string>)
       : {}
-  const basePath = (config.path?.trim() && config.path.trim().length > 0)
-    ? config.path.trim()
-    : DEFAULT_BACKUP_PATH
+  const basePath =
+    config.path?.trim() && config.path.trim().length > 0 ? config.path.trim() : DEFAULT_BACKUP_PATH
   const outputPath = join(basePath, `${backup.id}.dump`)
 
   await backup.merge({ status: 'running' }).save()

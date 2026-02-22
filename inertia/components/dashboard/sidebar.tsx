@@ -224,19 +224,19 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
   const SidebarContent = () => (
     <>
       {/* Logo/Header */}
-      <div className='flex h-14 items-center px-3'>
-        <div className='flex flex-1 items-center gap-2'>
-          <Link href='/' className='flex items-center gap-2'>
-            <img
-              src='/logo.svg'
-              alt='Restora'
-              className={cn('h-20 object-contain', (isOpen || isMobile) ? 'w-auto' : 'w-10')}
-            />
-          </Link>
-        </div>
+      <div className='flex h-14 items-center px-3 py-2 border-b border-border/40'>
+
+        <Link href='/' className='flex items-center gap-2'>
+          <img
+            src='/logo.svg'
+            alt='Restora'
+            className={cn('h-18')}
+          />
+        </Link>
+
         {!isMobile && (
           <Button variant='ghost' size='icon' onClick={onToggle} className='hidden md:inline-flex'>
-            {isOpen ? <PanelLeft className='h-5 w-5' /> : <PanelRight className='h-5 w-5' />}
+            {isOpen ? <PanelLeft className='text-muted-foreground' /> : <PanelRight className='text-muted-foreground' />}
           </Button>
         )}
       </div>

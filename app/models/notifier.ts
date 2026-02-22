@@ -25,8 +25,6 @@ export default class Notifier extends SuperBaseModel {
   /** Event keys this notifier is subscribed to (e.g. backup.success, backup.failed). */
   @column({
     prepare: (value: string[] | null) => (value ? JSON.stringify(value) : null),
-    consume: (value: string | null) =>
-      value ? (JSON.parse(value) as string[]) : [],
   })
   declare triggerEvents: string[]
 

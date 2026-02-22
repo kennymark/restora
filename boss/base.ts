@@ -76,6 +76,7 @@ function createJob(name: string) {
               }
             },
           })
+          logger.info(`Registered job ${definition.name}`)
           return typed
         },
         async schedule(data: Infer<Schema>, when?: ScheduleWhen) {
