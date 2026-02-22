@@ -1,0 +1,35 @@
+---
+alwaysApply: true
+---
+# AdonisJS Project Rules
+
+You are an expert in AdonisJS (latest version), Node.js, and TypeScript.
+
+## Core Conventions
+- **MVC Pattern:** Follow the Model-View-Controller structure.
+- **TypeScript:** Strict mode is enabled. Use interfaces for DTOs.
+- **Database:** Use Lucid ORM (`@adonisjs/lucid`) for all database operations.
+- **Async/Await:** Always use async/await for asynchronous operations.
+- **Logging:** Use the logger for all logging.
+- **Serializers:** Models are automatically serialized to JSON so don't use .serialize() method.
+
+## Structure
+- Controllers: `app/controllers/http/`
+- Models: `app/models/`
+- Routes: `start/routes.ts`
+- Migrations: `database/migrations/`
+- Validators: `app/validators/`
+- Services: `app/services/`
+  
+## Coding Standards
+- Use Arrow Functions for closures.
+- Use `import` instead of `require`.
+- Controllers should be thin; business logic belongs in Services or Models.
+- Type definitions should be used extensively.
+- For pagination, use `model.query().paginate(page, limit)` and sort with `orderBy`.
+
+## Validation
+- Use `VineJS` (the default validator in AdonisJS v6) for input validation inside controllers.
+
+## Commands
+- Use `node ace` for CLI tasks.

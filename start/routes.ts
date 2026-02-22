@@ -33,6 +33,7 @@ const RestoraBackupsController = () => import('#controllers/restora/backups_cont
 const RestoraRestoreController = () => import('#controllers/restora/restore_controller')
 const RestoraDatabasesController = () => import('#controllers/restora/databases_controller')
 const RestoraDestinationsController = () => import('#controllers/restora/destinations_controller')
+const RestoraNotifiersController = () => import('#controllers/restora/notifiers_controller')
 
 router.on('/').renderInertia('home')
 router.on('/home').renderInertia('home')
@@ -48,10 +49,11 @@ router
     router.get('/users/:id', [ManagementUsersController, 'show'])
     router.put('/users/:id', [ManagementUsersController, 'update'])
     router.get('/teams', [ManagementTeamsController, 'index'])
-    router.get('/backups', [RestoraBackupsController, 'index'])
-    router.get('/restore', [RestoraRestoreController, 'index'])
+    router.get('/backups', ({ response }) => response.redirect('/databases'))
+    router.get('/restore', ({ response }) => response.redirect('/databases'))
     router.get('/databases', [RestoraDatabasesController, 'index'])
     router.get('/destinations', [RestoraDestinationsController, 'index'])
+    router.get('/notifiers', [RestoraNotifiersController, 'index'])
   })
   .use([middleware.auth()])
 
@@ -167,6 +169,47 @@ router
   })
   .prefix('api/v1/search')
   .use([middleware.auth(), searchThrottle])
+
+// Destinations (backup storage)
+router
+  .group(() => {
+    router.post('/', [RestoraDestinationsController, 'store'])
+  })
+  .prefix('api/v1/destinations')
+  .use(middleware.auth())
+
+// Databases (PostgreSQL connections)
+router
+  .group(() => {
+    router.post('/', [RestoraDatabasesController, 'store'])
+  })
+  .prefix('api/v1/databases')
+  .use(middleware.auth())
+
+// Backups
+router
+  .group(() => {
+    router.post('/', [RestoraBackupsController, 'store'])
+  })
+  .prefix('api/v1/backups')
+  .use(middleware.auth())
+
+// Restore operations
+router
+  .group(() => {
+    router.post('/', [RestoraRestoreController, 'store'])
+  })
+  .prefix('api/v1/restores')
+  .use(middleware.auth())
+
+// Notifiers (Slack, Telegram, webhooks)
+router
+  .group(() => {
+    router.post('/', [RestoraNotifiersController, 'store'])
+    router.delete('/:id', [RestoraNotifiersController, 'destroy'])
+  })
+  .prefix('api/v1/notifiers')
+  .use(middleware.auth())
 
 // Web route (kept for compatibility with non-AJAX form posts)
 router.post('/contact', [ContactController, 'send']).use(throttle)

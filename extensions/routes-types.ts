@@ -31,13 +31,19 @@ export const API_ROUTES = {
     '/teams/invitations/bulk',
     '/team-invitations/accept',
     '/notifications/mark-as-read',
-    '/notifications/mark-all-as-read'] as const,
+    '/notifications/mark-all-as-read',
+    '/destinations',
+    '/databases',
+    '/backups',
+    '/restores',
+    '/notifiers'] as const,
   PUT: ['/user/profile',
     '/user/password',
     '/user/settings'] as const,
   DELETE: ['/user/avatar',
     '/user/account',
-    '/notifications/:id'] as const,
+    '/notifications/:id',
+    '/notifiers/:id'] as const,
 };
 
 type ReplaceParam<T extends string> =

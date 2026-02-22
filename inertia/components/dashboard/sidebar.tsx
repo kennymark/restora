@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react'
 import {
-  Archive,
+  Bell,
   ChevronsUpDown,
   Database,
   FolderOutput,
@@ -11,7 +11,6 @@ import {
   Moon,
   PanelLeft,
   PanelRight,
-  RotateCcw,
   Settings,
   Sun,
   UsersRound,
@@ -58,10 +57,9 @@ const appNavSections: NavSection[] = [
   {
     label: 'Restora',
     items: [
-      { title: 'Backups', href: '/backups', icon: <Archive className='h-4 w-4' /> },
-      { title: 'Restore', href: '/restore', icon: <RotateCcw className='h-4 w-4' /> },
       { title: 'Databases', href: '/databases', icon: <Database className='h-4 w-4' /> },
       { title: 'Destinations', href: '/destinations', icon: <FolderOutput className='h-4 w-4' /> },
+      { title: 'Notifiers', href: '/notifiers', icon: <Bell className='h-4 w-4' /> },
     ],
   },
   {

@@ -3,6 +3,7 @@ import Backup from '#models/backup'
 import Database from '#models/database'
 import Destination from '#models/destination'
 import { PREDEFINED_SCHEDULES } from '#utils/schedules'
+import { createBackupValidator } from '#validators/backup'
 
 export default class RestoraBackupsController {
   async index({ inertia, auth }: HttpContext) {
@@ -21,10 +22,27 @@ export default class RestoraBackupsController {
       .orderBy('created_at', 'desc')
 
     return inertia.render('restora/backups', {
-      backups: backups.map((b) => b.serialize()),
-      databases: databases.map((d) => d.serialize()),
-      destinations: destinations.map((d) => d.serialize()),
+      backups,
+      databases,
+      destinations,
       predefinedSchedules: PREDEFINED_SCHEDULES,
     })
+  }
+
+  async store({ request, response, auth }: HttpContext) {
+    const { databaseId, destinationId, type, scheduleCron, webhookEnabled } =
+      await request.validateUsing(createBackupValidator)
+
+    const backup = await Backup.create({
+      databaseId,
+      destinationId,
+      type,
+      scheduleCron: type === 'scheduled' ? (scheduleCron ?? null) : null,
+      status: 'pending',
+      webhookEnabled: webhookEnabled ?? true,
+      createdByUserId: auth.user!.id,
+    })
+
+    return response.created({ data: { backup } })
   }
 }
