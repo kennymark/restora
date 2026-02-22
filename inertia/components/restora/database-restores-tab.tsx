@@ -26,7 +26,7 @@ export function DatabaseRestoresTab({ restores }: DatabaseRestoresTabProps) {
       cell: (r: RawRestoreOperation) => {
         if (r.backup) {
           const db = r.backup.database
-          const name = db?.name || db?.databaseName ?? 'backup'
+          const name = (db?.name || db?.databaseName) ?? 'backup'
           const d = r.backup.executedAt ? new Date(r.backup.executedAt).toISOString().split('T')[0] : '—'
           return <span className='font-medium font-mono text-xs'>{name}_{d}</span>
         }
@@ -37,7 +37,7 @@ export function DatabaseRestoresTab({ restores }: DatabaseRestoresTabProps) {
       key: 'restoredTo',
       header: 'RESTORED TO',
       cell: (r: RawRestoreOperation) => (
-        <span className='text-sm'>{r.destinationDatabase?.name || r.destinationDatabase?.databaseName ?? '—'}</span>
+        <span className='text-sm'>{(r.destinationDatabase?.name || r.destinationDatabase?.databaseName) ?? '—'}</span>
       ),
     },
     {
