@@ -64,6 +64,7 @@ export async function sendNotifierTest(
     await sendSlackTest({ webhookUrl })
     return
   }
+
   if (type === 'telegram') {
     const botToken = config.botToken as string
     const chatId = config.chatId as string
@@ -71,6 +72,7 @@ export async function sendNotifierTest(
     await sendTelegramTest({ botToken, chatId })
     return
   }
+
   if (type === 'webhook') {
     const url = config.url as string
     if (!url) throw new Error('Webhook URL is missing')
