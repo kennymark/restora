@@ -5,8 +5,8 @@
    Tailwind v4 Theme Tokens
    ================================ */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, monospace;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -156,4 +156,50 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* ================================
+   Home page — editorial / soft
+   ================================ */
+.home-page {
+  --home-font-display: var(--font-sans);
+  --home-font-body: var(--font-sans);
+  --home-accent: #6b9b8a;
+  --home-accent-soft: rgba(107, 155, 138, 0.18);
+  --home-accent-glow: rgba(107, 155, 138, 0.22);
+}
+
+.home-page .home-hero-reveal {
+  opacity: 0;
+  transform: translateY(1rem);
+  animation: home-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.home-page .home-hero-reveal:nth-child(1) { animation-delay: 0.04s; }
+.home-page .home-hero-reveal:nth-child(2) { animation-delay: 0.1s; }
+.home-page .home-hero-reveal:nth-child(3) { animation-delay: 0.16s; }
+.home-page .home-hero-reveal:nth-child(4) { animation-delay: 0.22s; }
+.home-page .home-hero-reveal:nth-child(5) { animation-delay: 0.28s; }
+.home-page .home-hero-reveal:nth-child(6) { animation-delay: 0.34s; }
+.home-page .home-hero-reveal:nth-child(7) { animation-delay: 0.4s; }
+.home-page .home-hero-reveal:nth-child(8) { animation-delay: 0.46s; }
+.home-page .home-hero-reveal:nth-child(9) { animation-delay: 0.52s; }
+.home-page .home-hero-reveal:nth-child(10) { animation-delay: 0.58s; }
+.home-page .home-hero-reveal:nth-child(11) { animation-delay: 0.64s; }
+.home-page .home-hero-reveal:nth-child(12) { animation-delay: 0.7s; }
+
+@keyframes home-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-page .home-card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.home-page .home-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -12px var(--home-accent-glow);
+  border-color: rgba(107, 155, 138, 0.4);
 }
