@@ -4,12 +4,21 @@ import Notifier from '#models/notifier'
 import { createNotifierValidator } from '#validators/notifier'
 
 export default class RestoraNotifiersController {
-  async index({ inertia, auth }: HttpContext) {
+  async index({ inertia, auth, request }: HttpContext) {
     const notifiers = await Notifier.query()
       .where('created_by_user_id', auth.user!.id)
       .orderBy('created_at', 'desc')
 
-    return inertia.render('restora/notifiers', { notifiers })
+    const notifierId = request.qs().notifierId
+    const selectedNotifierId =
+      typeof notifierId === 'string' && notifierId.length > 0
+        ? notifiers.find((n) => n.id === notifierId)?.id ?? null
+        : null
+
+    return inertia.render('restora/notifiers', {
+      notifiers,
+      selectedNotifierId,
+    })
   }
 
   async store({ request, response, auth }: HttpContext) {

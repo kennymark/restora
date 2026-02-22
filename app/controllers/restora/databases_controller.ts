@@ -8,7 +8,7 @@ import { parsePostgresUrl } from '#utils/parse_postgres_url'
 import { PREDEFINED_SCHEDULES } from '#utils/schedules'
 import { createDatabaseValidator } from '#validators/database'
 
-const VALID_TABS = ['backups', 'restore'] as const
+const VALID_TABS = ['backups', 'restores', 'settings'] as const
 type TabValue = (typeof VALID_TABS)[number]
 
 export default class RestoraDatabasesController {
@@ -58,6 +58,28 @@ export default class RestoraDatabasesController {
           .limit(20)
           .preload('database'),
       ])
+
+      const totalBackups = backups.length
+      const successfulBackups = backups.filter((b) => b.status === 'completed').length
+      const latestBackupSize = lastBackups.length > 0 ? lastBackups[0].sizeBytes : null
+      
+      const successfulDurations = backups
+        .filter((b) => b.status === 'completed' && b.durationSeconds)
+        .map((b) => b.durationSeconds!)
+      
+      const avgDuration =
+        successfulDurations.length > 0
+          ? Math.round(
+              successfulDurations.reduce((a, b) => a + b, 0) / successfulDurations.length
+            )
+          : null
+
+      payload.stats = {
+        totalBackups,
+        successfulBackups,
+        latestBackupSize,
+        avgDuration,
+      }
       payload.backups = backups
       payload.destinations = destinations
       payload.predefinedSchedules = PREDEFINED_SCHEDULES
@@ -72,6 +94,7 @@ export default class RestoraDatabasesController {
     const payload = await request.validateUsing(createDatabaseValidator)
 
     const name: string | null = payload.name ?? null
+    const type: string = payload.type ?? 'postgres'
     let host: string
     let port: number
     let databaseName: string
@@ -102,6 +125,7 @@ export default class RestoraDatabasesController {
 
     const database = await Database.create({
       name,
+      type,
       host,
       port,
       databaseName,

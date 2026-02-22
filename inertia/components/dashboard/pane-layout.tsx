@@ -14,8 +14,7 @@ interface DashboardPaneLayoutProps {
 
 /**
  * Two-pane dashboard layout: left pane (sidebar-style list) + right content.
- * On lg, the left pane is fixed (e.g. left-64, w-64) and content has ml-64 so it sits flush.
- * Uses negative margin to cancel container padding so there's no gap between app sidebar and pane.
+ * Uses a clean flex row inside a full-height DashboardLayout.
  */
 export function DashboardPaneLayout({
   header,
@@ -24,31 +23,21 @@ export function DashboardPaneLayout({
   contentClassName,
 }: DashboardPaneLayoutProps) {
   return (
-    <DashboardLayout>
-      <div className='flex flex-col min-h-[calc(100vh-5rem)]'>
+    <DashboardLayout fullHeight>
+      <div className='flex flex-col h-full w-full bg-background'>
         {header != null && (
-          <div className='shrink-0 px-4 sm:px-6 pb-4'>
+          <div className='shrink-0 px-4 sm:px-6 py-4 border-b border-border/40'>
             {header}
           </div>
         )}
-        <div className='flex flex-1 min-h-0 lg:-ml-4 sm:lg:-ml-6'>
+        <div className='flex flex-1 min-h-0 flex-col lg:flex-row'>
           <aside
-            className={cn(
-              'flex flex-col w-full border-b border-border bg-sidebar shrink-0',
-              'lg:fixed lg:top-16 lg:bottom-0 lg:left-64 lg:w-64 lg:border-b-0 lg:border-r lg:z-10',
-              'group-data-[sidebar-collapsed]:lg:!left-16',
-            )}
-            style={{
-              backgroundColor: 'var(--sidebar-background)',
-              color: 'var(--sidebar-foreground)',
-            }}>
+            className='flex flex-col w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-border/40 bg-background lg:overflow-y-auto'>
             {pane}
           </aside>
           <div
             className={cn(
-              'flex-1 min-w-0 pl-4 sm:pl-6 pr-4 sm:pr-6 pb-4 sm:pb-6 overflow-x-auto',
-              'lg:ml-64 lg:w-[calc(100%-16rem)] lg:max-w-[calc(100%-16rem)]',
-              'group-data-[sidebar-collapsed]:lg:ml-16 group-data-[sidebar-collapsed]:lg:w-[calc(100%-4rem)] group-data-[sidebar-collapsed]:lg:max-w-[calc(100%-4rem)]',
+              'flex-1 min-w-0 p-4 sm:p-6 lg:overflow-y-auto bg-background',
               contentClassName,
             )}>
             {children}

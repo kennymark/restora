@@ -9,6 +9,7 @@ import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ServerErrorResponse } from '@/lib/error'
 import { serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -16,6 +17,7 @@ import api from '@/lib/http'
 type AddDatabaseValues = {
   connectionUrl: string
   name: string
+  type: string
   host: string
   port: string
   databaseName: string
@@ -26,6 +28,7 @@ type AddDatabaseValues = {
 const addDatabaseSchema = yup.object<AddDatabaseValues>({
   connectionUrl: yup.string(),
   name: yup.string(),
+  type: yup.string().required(),
   host: yup.string(),
   port: yup.string(),
   databaseName: yup.string(),
@@ -62,6 +65,7 @@ export function AddDatabaseModal({
     initialValues: {
       connectionUrl: '',
       name: '',
+      type: 'postgres',
       host: '',
       port: '5432',
       databaseName: '',
@@ -74,11 +78,13 @@ export function AddDatabaseModal({
       if (urlTrimmed) {
         addDatabaseMutation.mutate({
           name: values.name.trim() || undefined,
+          type: values.type,
           connectionUrl: urlTrimmed,
         })
       } else {
         addDatabaseMutation.mutate({
           name: values.name.trim() || undefined,
+          type: values.type,
           host: values.host.trim(),
           port: parseInt(values.port, 10) || 5432,
           databaseName: values.databaseName.trim(),
@@ -92,6 +98,7 @@ export function AddDatabaseModal({
   const addDatabaseMutation = useMutation({
     mutationFn: (payload: {
       name?: string
+      type?: string
       connectionUrl?: string
       host?: string
       port?: number
@@ -123,7 +130,7 @@ export function AddDatabaseModal({
       open={open}
       onOpenChange={handleOpenChange}
       title='Add Database'
-      description='Paste your PostgreSQL connection URL or enter details manually. Credentials are stored securely.'
+      description='Connect a database to manage backups.'
       primaryText='Add'
       secondaryText='Cancel'
       isLoading={addDatabaseMutation.isPending}
@@ -131,31 +138,48 @@ export function AddDatabaseModal({
       className='sm:max-w-xl'>
       <form onSubmit={formik.handleSubmit} className='grid gap-4'>
         <div className='grid gap-2'>
-          <Label htmlFor='connectionUrl'>Database connection URL</Label>
-          <Input
-            id='connectionUrl'
-            name='connectionUrl'
-            placeholder='postgresql://username:password@host:5432/database'
-            value={formik.values.connectionUrl}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            className='font-mono text-sm'
-          />
-          <p className='text-xs text-muted-foreground'>
-            Example: postgresql://user:password@localhost:5432/mydb
-          </p>
+          <Label htmlFor='type'>Database Type</Label>
+          <Select
+            value={formik.values.type}
+            onValueChange={(val) => formik.setFieldValue('type', val)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="postgres">PostgreSQL</SelectItem>
+              <SelectItem value="mysql">MySQL</SelectItem>
+              <SelectItem value="mongodb">MongoDB</SelectItem>
+              <SelectItem value="redis">Redis</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+
         <div className='grid gap-2'>
           <Label htmlFor='name'>Name (optional)</Label>
           <Input
             id='name'
             name='name'
-            placeholder='My production DB'
+            placeholder='My Production DB'
             value={formik.values.name}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
           />
         </div>
+
+        <div className='grid gap-2'>
+          <Label htmlFor='connectionUrl'>Connection URL</Label>
+          <Input
+            id='connectionUrl'
+            name='connectionUrl'
+            placeholder='postgresql://user:pass@host:5432/db'
+            value={formik.values.connectionUrl}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className='font-mono text-sm'
+          />
+        </div>
+
         <div className='border-t pt-4'>
           <Button
             type='button'

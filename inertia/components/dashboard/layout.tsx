@@ -6,6 +6,7 @@ interface DashboardLayoutProps {
   entityNotFound?: boolean
   notFoundTitle?: string
   notFoundMsg?: React.ReactNode
+  fullHeight?: boolean
 }
 
 export function DashboardLayout({
@@ -14,9 +15,10 @@ export function DashboardLayout({
   entityNotFound,
   notFoundTitle = 'Not found',
   notFoundMsg,
+  fullHeight,
 }: DashboardLayoutProps) {
   return (
-    <Sidebar>
+    <Sidebar fullHeight={fullHeight}>
       {isLoading ? (
         <div className='flex items-center justify-center h-64'>
           <div className='h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent' />

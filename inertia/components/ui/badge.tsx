@@ -20,6 +20,7 @@ const badgeVariants = cva(
         info: 'border-transparent bg-quick-action-blue-bg text-quick-action-blue',
         cyan: 'border-transparent bg-quick-action-cyan-bg text-quick-action-cyan',
         indigo: 'border-transparent bg-quick-action-indigo-bg text-quick-action-indigo',
+        error: 'border-transparent bg-quick-action-red-bg text-quick-action-red',
       },
     },
     defaultVariants: {

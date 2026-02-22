@@ -5,7 +5,6 @@ import {
   Database,
   FolderOutput,
   Laptop,
-  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -13,7 +12,6 @@ import {
   PanelRight,
   Settings,
   Sun,
-  UsersRound,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { RawUser } from '#types/model-types'
@@ -85,9 +83,10 @@ const getInitialSidebarState = (): boolean => {
 
 interface SidebarProps {
   children?: React.ReactNode
+  fullHeight?: boolean
 }
 
-export function Sidebar({ children }: SidebarProps) {
+export function Sidebar({ children, fullHeight }: SidebarProps) {
   const page = usePage()
   const user = page.props.user as RawUser
   const { theme, setTheme } = useTheme()
@@ -182,9 +181,9 @@ export function Sidebar({ children }: SidebarProps) {
   const renderItem = (item: NavItem) => {
     const isActive = isNavItemActive(item.href)
     const linkClassName = cn(
-      'flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+      'flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors',
       !isOpen && !isMobile && 'justify-center px-2',
-      isActive && 'bg-primary/10 text-primary',
+      isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
     )
 
     // Desktop collapsed sidebar: show tooltip on hover
@@ -239,14 +238,15 @@ export function Sidebar({ children }: SidebarProps) {
     <>
       {/* Logo/Header */}
       <div className='flex h-14 items-center px-3'>
-        <div className='flex flex-1 items-center'>
-          {(isOpen || isMobile) && (
-            <Link href='/'>
-              <div className='flex py-1 px-2 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-                logo
-              </div>
-            </Link>
-          )}
+        <div className='flex flex-1 items-center gap-2'>
+          <Link href='/' className='flex items-center gap-2'>
+            <div className='flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold'>
+              R
+            </div>
+            {(isOpen || isMobile) && (
+              <span className='text-sm font-semibold tracking-tight'>Restora</span>
+            )}
+          </Link>
         </div>
         {!isMobile && (
           <Button variant='ghost' size='icon' onClick={onToggle} className='hidden md:inline-flex'>
@@ -356,7 +356,7 @@ export function Sidebar({ children }: SidebarProps) {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden md:flex min-h-0 flex-col border-r border-border bg-sidebar transition-all duration-300',
+          'hidden md:flex min-h-0 flex-col border-r border-border/40 bg-sidebar transition-all duration-300',
           isOpen ? 'w-64' : 'w-16',
         )}
         style={{
@@ -382,25 +382,24 @@ export function Sidebar({ children }: SidebarProps) {
       )}
 
       {/* Main content */}
-      <main className='flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-background'>
+      <main className={cn('flex-1 min-h-0 overflow-x-hidden bg-background flex flex-col', !fullHeight && 'overflow-y-auto')}>
         <CommandPalette />
-        {/* Header with notifications */}
-        <div className='sticky top-0 z-30 border-b border-border bg-background'>
-          <div className='w-full flex h-16 items-center justify-between gap-2 px-4 sm:px-6'>
+        <div className='shrink-0 sticky top-0 z-30 border-b border-border/40 bg-background/80 backdrop-blur-sm'>
+          <div className='w-full flex h-14 items-center justify-between gap-2 px-4 sm:px-6'>
             <div className='flex items-center gap-2'>
               {isMobile && (
                 <Button variant='ghost' size='icon' onClick={openMobileMenu} className='md:hidden'>
                   <Menu className='h-5 w-5' />
                 </Button>
               )}
+              <HeaderSearch />
             </div>
             <div className='flex items-center gap-2'>
-              <HeaderSearch />
               {user?.id && <NotificationCenter userId={user.id} />}
             </div>
           </div>
         </div>
-        <div className='container mx-auto p-4 sm:p-6'>{children}</div>
+        <div className={cn('flex-1', !fullHeight && 'p-4 sm:p-6')}>{children}</div>
       </main>
     </div>
   )

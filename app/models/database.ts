@@ -1,9 +1,9 @@
 import { belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { DateTime } from 'luxon'
+import Backup from './backup.js'
 import SuperBaseModel from './super_base.js'
 import User from './user.js'
-import Backup from './backup.js'
 
 export default class Database extends SuperBaseModel {
   static table = 'databases'
@@ -13,6 +13,9 @@ export default class Database extends SuperBaseModel {
 
   @column()
   declare name: string | null
+
+  @column()
+  declare type: string
 
   @column()
   declare host: string

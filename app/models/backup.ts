@@ -31,6 +31,12 @@ export default class Backup extends SuperBaseModel {
   declare status: BackupStatus
 
   @column()
+  declare sizeBytes: number | null
+
+  @column()
+  declare durationSeconds: number | null
+
+  @column()
   declare webhookEnabled: boolean
 
   @column.dateTime()

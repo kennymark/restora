@@ -3,6 +3,7 @@ import vine from '@vinejs/vine'
 export const createDatabaseValidator = vine.compile(
   vine.object({
     name: vine.string().trim().maxLength(255).optional(),
+    type: vine.enum(['postgres', 'mysql', 'mongodb', 'redis']).optional(),
     connectionUrl: vine.string().trim().optional(),
     host: vine
       .string()

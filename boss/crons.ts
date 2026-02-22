@@ -8,5 +8,5 @@ import { cleanUp } from './jobs/main.js'
 export async function registerCrons(): Promise<void> {
   await worker.ensureStarted()
 
-  await cleanUp.scheduleCron('0 0 * * *', { database: 'prod' })
+  // await cleanUp.scheduleCron('0 0 * * *', { database: 'prod' })
 }
