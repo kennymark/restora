@@ -5,14 +5,11 @@ import {
   ChevronsUpDown,
   Database,
   FolderOutput,
-  Laptop,
   LogOut,
   Menu,
-  Moon,
   PanelLeft,
   PanelRight,
   Settings,
-  Sun,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { RawUser } from '#types/model-types'
@@ -25,12 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -38,7 +30,6 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WorkspaceSwitcher } from '@/components/workspaces/workspace-switcher'
 import useDisclosure from '@/hooks/use-disclosure'
-import { useTheme } from '@/hooks/use-theme'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -91,7 +82,6 @@ interface SidebarProps {
 export function Sidebar({ children, fullHeight }: SidebarProps) {
   const page = usePage()
   const user = page.props.user as RawUser
-  const { theme, setTheme } = useTheme()
 
   // Backend sends which areas this user can access (null = all). Used to hide nav items.
   const pageAccess = (page.props as { pageAccess?: string[] | null }).pageAccess
@@ -183,7 +173,7 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
   const renderItem = (item: NavItem) => {
     const isActive = isNavItemActive(item.href)
     const linkClassName = cn(
-      'flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors',
+      'flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors',
       !isOpen && !isMobile && 'justify-center px-2',
       isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
     )
@@ -310,33 +300,6 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
               <div className='text-xs text-muted-foreground'>Signed in as</div>
               <div className='truncate text-sm font-medium'>{user?.email || '—'}</div>
             </div>
-            <DropdownMenuSeparator />
-
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Sun className='h-4 w-4' />
-                Theme
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent side='right' align='start' className='p-2'>
-                <DropdownMenuRadioGroup
-                  value={theme}
-                  onValueChange={(v) => setTheme(v as 'light' | 'dark' | 'system')}>
-                  <DropdownMenuRadioItem value='light'>
-                    <Sun className='h-4 w-4' />
-                    Light
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value='dark'>
-                    <Moon className='h-4 w-4' />
-                    Dark
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value='system'>
-                    <Laptop className='h-4 w-4' />
-                    System
-                  </DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-
             <DropdownMenuSeparator />
 
             <DropdownMenuItem variant='destructive' onClick={() => router.visit('/logout')}>

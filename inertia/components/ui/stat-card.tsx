@@ -30,7 +30,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card className={className}>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2 h-8'>
         <CardTitle
           className={cn(
             'text-[12px] font-medium font-mono text-muted-foreground uppercase tracking-wider',

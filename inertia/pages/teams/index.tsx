@@ -10,7 +10,6 @@ import { DataTable } from '@/components/dashboard/data-table'
 import { DashboardLayout } from '@/components/dashboard/layout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AppCard } from '@/components/ui/app-card'
-import { StatCard } from '@/components/ui/stat-card'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -19,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/ui/simple-select'
 import { Stack } from '@/components/ui/stack'
+import { StatCard } from '@/components/ui/stat-card'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
 
@@ -310,7 +310,7 @@ export default function TeamsIndex() {
                         <div>
                           <div className='text-sm font-medium'>
                             Give access to all my workspaces
-                          </div>npm
+                          </div>
                           <div className='text-xs text-muted-foreground'>
                             If disabled, pick specific workspaces below.
                           </div>
@@ -393,15 +393,15 @@ export default function TeamsIndex() {
                 pagination={
                   membersQuery.data?.meta
                     ? {
-                        page: membersQuery.data.meta.currentPage,
-                        pageSize: membersQuery.data.meta.perPage,
-                        total: membersQuery.data.meta.total,
-                        onPageChange: (p) => setMembersPage(p),
-                        onPageSizeChange: (pageSize) => {
-                          setMembersPerPage(pageSize)
-                          setMembersPage(1)
-                        },
-                      }
+                      page: membersQuery.data.meta.currentPage,
+                      pageSize: membersQuery.data.meta.perPage,
+                      total: membersQuery.data.meta.total,
+                      onPageChange: (p) => setMembersPage(p),
+                      onPageSizeChange: (pageSize) => {
+                        setMembersPerPage(pageSize)
+                        setMembersPage(1)
+                      },
+                    }
                     : undefined
                 }
                 loading={membersQuery.isFetching}
