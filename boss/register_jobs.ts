@@ -17,4 +17,6 @@ export async function loadJobs(): Promise<void> {
   for (const file of files) {
     await import(pathToFileURL(join(jobDir, file)).href)
   }
+  // Ensure run-backup queue is registered (used by backups controller)
+  await import('#boss/jobs/run_backup')
 }

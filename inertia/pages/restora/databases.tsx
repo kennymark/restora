@@ -178,12 +178,10 @@ export default function RestoraDatabases({
                 </div>
               </div>
               <div className='flex items-center gap-2'>
-                <Button variant='outline' onClick={() => setCreateBackupOpen(true)}>
-                  <Play className='mr-2 h-4 w-4' />
-                  Run backup
+                <Button variant='outline' onClick={() => setCreateBackupOpen(true)} leftIcon={<Play />}>
+                  Create backup
                 </Button>
-                <Button onClick={() => setRestoreOpen(true)}>
-                  <Plus className='mr-2 h-4 w-4' />
+                <Button onClick={() => setRestoreOpen(true)} leftIcon={<Plus />}>
                   New restore
                 </Button>
               </div>

@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Backup from '#models/backup'
 import Database from '#models/database'
 import Destination from '#models/destination'
+import { runBackupJob } from '#boss/jobs/run_backup'
 import { PREDEFINED_SCHEDULES } from '#utils/schedules'
 import { createBackupValidator } from '#validators/backup'
 
@@ -42,6 +43,8 @@ export default class RestoraBackupsController {
       webhookEnabled: webhookEnabled ?? true,
       createdByUserId: auth.user!.id,
     })
+
+    await runBackupJob.schedule({ backupId: backup.id })
 
     return response.created({ data: { backup } })
   }
