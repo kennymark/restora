@@ -6,6 +6,7 @@ import { DataTable } from '@/components/dashboard/data-table'
 import { DashboardLayout } from '@/components/dashboard/layout'
 import { PageHeader } from '@/components/dashboard/page_header'
 import { AppCard } from '@/components/ui/app-card'
+import { StatCard } from '@/components/ui/stat-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useInertiaParams } from '@/hooks/use-inertia-params'
@@ -86,6 +87,11 @@ export default function AdminUsers({ users }: AdminUsersProps) {
             </Button>
           }
         />
+
+        <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <StatCard title='Total users' value={users.meta.total} subtitle='accounts' />
+          <StatCard title='This page' value={users.data.length} subtitle='shown' />
+        </div>
 
         <AppCard title='All users' description={`${users.meta.total} total`}>
           <DataTable

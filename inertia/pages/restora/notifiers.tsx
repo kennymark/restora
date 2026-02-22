@@ -5,36 +5,13 @@ import { Bell, Link2, MessageSquare, Plus, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import { BaseModal } from '@/components/ui/base-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { StatCard } from '@/components/ui/stat-card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SimpleSelect } from '@/components/ui/simple-select'
 import { Switch } from '@/components/ui/switch'
 import {
   Table,
@@ -355,39 +332,9 @@ export default function RestoraNotifiers({
 
               <TabsContent value='overview' className='space-y-6 mt-0 flex-1 flex flex-col min-h-0'>
                 <div className='grid gap-4 md:grid-cols-3'>
-                  <Card>
-                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                      <CardTitle className='text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                        Total fired
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className='text-2xl font-bold'>0</div>
-                      <p className='text-xs text-muted-foreground'>all time</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                      <CardTitle className='text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                        Fail rate
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className='text-2xl font-bold'>0%</div>
-                      <p className='text-xs text-muted-foreground'>delivery failures</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                      <CardTitle className='text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                        Last fired
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className='text-2xl font-bold'>—</div>
-                      <p className='text-xs text-muted-foreground'>most recent event</p>
-                    </CardContent>
-                  </Card>
+                  <StatCard title='Total fired' value='0' subtitle='all time' />
+                  <StatCard title='Fail rate' value='0%' subtitle='delivery failures' />
+                  <StatCard title='Last fired' value='—' subtitle='most recent event' />
                 </div>
 
                 <div className='rounded-md border border-border bg-card'>
@@ -411,30 +358,6 @@ export default function RestoraNotifiers({
                       </div>
                     ))}
                   </div>
-                </div>
-
-                <div className='flex-1 rounded-md border border-border bg-card'>
-                  <div className='p-4 border-b border-border/40 flex items-center justify-between'>
-                    <h3 className='font-semibold text-sm'>Recent deliveries</h3>
-                    <Badge variant='secondary'>0 recent</Badge>
-                  </div>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Event</TableHead>
-                        <TableHead>Database</TableHead>
-                        <TableHead>Time</TableHead>
-                        <TableHead>Delivery</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <TableRow>
-                        <TableCell colSpan={4} className='text-center text-muted-foreground py-8'>
-                          No deliveries yet.
-                        </TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </Table>
                 </div>
               </TabsContent>
 
@@ -627,29 +550,30 @@ export default function RestoraNotifiers({
           </div>
         )}
 
-        <Dialog open={addOpen} onOpenChange={setAddOpen}>
-          <DialogContent className='sm:max-w-md'>
-            <DialogHeader>
-              <DialogTitle>Add Notifier</DialogTitle>
-              <DialogDescription>
-                Choose where to send events (backup/restore success or failure). Slack and Telegram
-                use their webhook/bot APIs; Webhook sends JSON to any URL.
-              </DialogDescription>
-            </DialogHeader>
-            <div className='grid gap-4 py-4'>
-              <div className='grid gap-2'>
-                <Label>Type</Label>
-                <Select value={type} onValueChange={(v) => setType(v as NotifierType)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='slack'>Slack</SelectItem>
-                    <SelectItem value='telegram'>Telegram</SelectItem>
-                    <SelectItem value='webhook'>Webhook</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+        <BaseModal
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          title='Add Notifier'
+          description='Choose where to send events (backup/restore success or failure). Slack and Telegram use their webhook/bot APIs; Webhook sends JSON to any URL.'
+          primaryText='Add'
+          secondaryText='Cancel'
+          isLoading={createMutation.isPending}
+          onPrimaryAction={handleAdd}
+          onSecondaryAction={() => setAddOpen(false)}
+          className='sm:max-w-md'>
+          <div className='grid gap-4'>
+            <div className='grid gap-2'>
+              <Label>Type</Label>
+              <SimpleSelect
+                value={type}
+                options={[
+                  { value: 'slack', label: 'Slack' },
+                  { value: 'telegram', label: 'Telegram' },
+                  { value: 'webhook', label: 'Webhook' },
+                ]}
+                onChange={(v) => setType(v as NotifierType)}
+              />
+            </div>
               <div className='grid gap-2'>
                 <Label htmlFor='notifier-name'>Name</Label>
                 <Input
@@ -715,18 +639,15 @@ export default function RestoraNotifiers({
                   </div>
                   <div className='grid gap-2'>
                     <Label>HTTP Method</Label>
-                    <Select
+                    <SimpleSelect
                       value={method}
-                      onValueChange={(v) => setMethod(v as 'POST' | 'PUT' | 'PATCH')}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value='POST'>POST</SelectItem>
-                        <SelectItem value='PUT'>PUT</SelectItem>
-                        <SelectItem value='PATCH'>PATCH</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      options={[
+                        { value: 'POST', label: 'POST' },
+                        { value: 'PUT', label: 'PUT' },
+                        { value: 'PATCH', label: 'PATCH' },
+                      ]}
+                      onChange={(v) => setMethod(v as 'POST' | 'PUT' | 'PATCH')}
+                    />
                   </div>
                   <div className='grid gap-2'>
                     <Label htmlFor='webhook-headers'>Headers (optional JSON)</Label>
@@ -741,40 +662,21 @@ export default function RestoraNotifiers({
                   </div>
                 </>
               )}
-            </div>
-            <DialogFooter>
-              <Button
-                variant='outline'
-                onClick={() => setAddOpen(false)}
-                disabled={createMutation.isPending}>
-                Cancel
-              </Button>
-              <Button onClick={handleAdd} disabled={createMutation.isPending}>
-                {createMutation.isPending ? 'Adding…' : 'Add'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          </div>
+        </BaseModal>
 
-        <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Remove notifier</AlertDialogTitle>
-              <AlertDialogDescription>
-                This notifier will stop receiving events. This cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                onClick={() => deleteId && deleteMutation.mutate(deleteId)}
-                disabled={deleteMutation.isPending}>
-                {deleteMutation.isPending ? 'Removing…' : 'Remove'}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <BaseModal
+          open={!!deleteId}
+          onOpenChange={(open) => { if (!open) setDeleteId(null) }}
+          title='Remove notifier'
+          description='This notifier will stop receiving events. This cannot be undone.'
+          primaryText='Remove'
+          secondaryText='Cancel'
+          primaryVariant='destructive'
+          isLoading={deleteMutation.isPending}
+          onPrimaryAction={() => { if (deleteId) deleteMutation.mutate(deleteId) }}
+          onSecondaryAction={() => { setDeleteId(null) }}
+        />
       </>
     </DashboardPaneLayout>
   )

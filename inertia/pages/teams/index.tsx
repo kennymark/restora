@@ -10,6 +10,7 @@ import { DataTable } from '@/components/dashboard/data-table'
 import { DashboardLayout } from '@/components/dashboard/layout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AppCard } from '@/components/ui/app-card'
+import { StatCard } from '@/components/ui/stat-card'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -234,6 +235,17 @@ export default function TeamsIndex() {
               </Stack>
             </form>
           </AppCard>
+        )}
+
+        {hasTeams && (
+          <div className='grid gap-4 md:grid-cols-2'>
+            <StatCard title='Workspaces' value={teams.length} subtitle='available' />
+            <StatCard
+              title='Members'
+              value={selectedTeam ? (membersQuery.data?.meta?.total ?? 0) : '—'}
+              subtitle={selectedTeam ? `in ${selectedTeam.name}` : 'select a workspace'}
+            />
+          </div>
         )}
 
         <AppCard

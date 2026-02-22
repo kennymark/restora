@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { StatCard } from '@/components/ui/stat-card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -286,39 +286,9 @@ export default function RestoraDestinations({
 
                     <TabsContent value='overview' className='space-y-6 mt-0'>
                       <div className='grid gap-4 md:grid-cols-3'>
-                        <Card>
-                          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                            <CardTitle className='font-mono text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                              Total stored
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <div className='text-2xl font-bold'>—</div>
-                            <p className='text-xs text-muted-foreground'>capacity</p>
-                          </CardContent>
-                        </Card>
-                        <Card>
-                          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                            <CardTitle className='font-mono text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                              Files
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <div className='text-2xl font-bold'>—</div>
-                            <p className='text-xs text-muted-foreground'>backups</p>
-                          </CardContent>
-                        </Card>
-                        <Card>
-                          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                            <CardTitle className='font-mono text-xs font-medium text-muted-foreground uppercase tracking-wider'>
-                              Last used
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <div className='text-2xl font-bold'>—</div>
-                            <p className='text-xs text-muted-foreground'>recent</p>
-                          </CardContent>
-                        </Card>
+                        <StatCard title='Total stored' value='—' subtitle='capacity' titleClassName='font-mono' />
+                        <StatCard title='Files' value='—' subtitle='backups' titleClassName='font-mono' />
+                        <StatCard title='Last used' value='—' subtitle='recent' titleClassName='font-mono' />
                       </div>
 
                       <div className='rounded-md border border-border bg-card'>

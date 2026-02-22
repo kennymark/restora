@@ -15,7 +15,7 @@ import { CreateBackupModal } from '@/components/restora/create-backup-modal'
 import { RestoreDatabaseModal } from '@/components/restora/restore-database-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { StatCard } from '@/components/ui/stat-card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
@@ -294,44 +294,11 @@ export default function RestoraDatabases({
               </div>
 
               <TabsContent value='backups' className='space-y-6 mt-0 flex-1 flex flex-col min-h-0'>
-                {/* Metrics Cards */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Backups</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{stats?.totalBackups ?? 0}</div>
-                            <p className="text-xs text-muted-foreground">all time</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Successful</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{stats?.successfulBackups ?? 0}</div>
-                            <p className="text-xs text-muted-foreground">completed</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Latest Size</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{formatBytes(stats?.latestBackupSize || 0)}</div>
-                            <p className="text-xs text-muted-foreground">Today, 03:00 AM</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Avg Duration</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{formatDuration(stats?.avgDuration || 0)}</div>
-                            <p className="text-xs text-muted-foreground">last 7 days</p>
-                        </CardContent>
-                    </Card>
+                <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+                  <StatCard title='Total Backups' value={stats?.totalBackups ?? 0} subtitle='all time' />
+                  <StatCard title='Successful' value={stats?.successfulBackups ?? 0} subtitle='completed' />
+                  <StatCard title='Latest Size' value={formatBytes(stats?.latestBackupSize || 0)} subtitle='Today, 03:00 AM' />
+                  <StatCard title='Avg Duration' value={formatDuration(stats?.avgDuration || 0)} subtitle='last 7 days' />
                 </div>
 
                 <div className="flex-1 rounded-md border border-border bg-card">

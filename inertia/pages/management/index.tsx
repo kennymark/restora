@@ -6,9 +6,8 @@ import { DashboardLayout } from '@/components/dashboard/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AppCard } from '@/components/ui/app-card'
+import { StatCard } from '@/components/ui/stat-card'
 import { HStack } from '@/components/ui/hstack'
-import { SimpleGrid } from '@/components/ui/simplegrid'
-import { Stack } from '@/components/ui/stack'
 import {
   Table,
   TableBody,
@@ -52,21 +51,20 @@ export default function AdminIndex({ stats, activities }: AdminIndexProps) {
           </Button>
         </HStack>
 
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing={6}>
-          <AppCard
+        <div className='grid gap-4 md:grid-cols-2'>
+          <StatCard
             title='Total users'
-            titleIcon={<Users className='h-4 w-4' />}
-            description='All accounts in the system.'>
-            <div className='text-3xl font-semibold'>{stats.totalUsers}</div>
-          </AppCard>
-
-          <AppCard
+            value={stats.totalUsers}
+            subtitle='All accounts in the system'
+            icon={<Users className='h-4 w-4' />}
+          />
+          <StatCard
             title='Total activity'
-            titleIcon={<Activity className='h-4 w-4' />}
-            description='All audit events recorded.'>
-            <div className='text-3xl font-semibold'>{stats.totalActivity}</div>
-          </AppCard>
-        </SimpleGrid>
+            value={stats.totalActivity}
+            subtitle='Audit events recorded'
+            icon={<Activity className='h-4 w-4' />}
+          />
+        </div>
 
         <AppCard title='Recent activity' description='Latest audit events across the platform.'>
           <Table>

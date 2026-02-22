@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/dashboard/page_header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AppCard } from '@/components/ui/app-card'
+import { StatCard } from '@/components/ui/stat-card'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/seperator'
 import { Switch } from '@/components/ui/switch'
@@ -164,6 +165,9 @@ export default function AdminUserPage({ targetUser, activity }: AdminUserPagePro
           </TabsContent>
 
           <TabsContent value='activity' className='space-y-6'>
+            <div className='grid gap-4 md:grid-cols-2'>
+              <StatCard title='Activity events' value={activity.meta.total} subtitle='audit events recorded' />
+            </div>
             <AppCard title='Activity' description='Audit events for this user.'>
               <DataTable
                 columns={activityColumns}

@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/dashboard/page_header'
 import { PendingInvitations } from '@/components/teams/pending-invitations'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AppCard } from '@/components/ui/app-card'
+import { StatCard } from '@/components/ui/stat-card'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -234,6 +235,10 @@ export default function AdminTeamsPage() {
             </BaseModal>
           }
         />
+        <div className='grid gap-4 md:grid-cols-2'>
+          <StatCard title='Teams' value={teams.length} subtitle='managed' />
+          <StatCard title='Members' value={membersData?.meta?.total ?? 0} subtitle='in selected team' />
+        </div>
         <PendingInvitations teamId={adminTeamId} pageKeyToLabel={pageKeyToLabel} />
         <AppCard title='Team members' description='Members with access.'>
           {membersIsError ? (
