@@ -3,14 +3,15 @@
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { router, usePage } from '@inertiajs/react'
 import {
+  Bell,
+  Building2,
   Check,
-  LayoutDashboard,
+  Database,
+  FolderOutput,
   LogOut,
   Moon,
   Settings,
   Sun,
-  Users,
-  UsersRound,
 } from 'lucide-react'
 import * as React from 'react'
 import {
@@ -24,7 +25,7 @@ import {
 } from '@/components/ui/command'
 import { useTheme } from '@/hooks/use-theme'
 
-type PageKey = 'dashboard' | 'users'
+type PageKey = 'dashboard'
 
 type CommandEntry = {
   label: string
@@ -86,17 +87,37 @@ export function CommandPalette() {
     {
       label: 'Databases',
       href: '/databases',
-      icon: <LayoutDashboard className='mr-2 h-4 w-4' />,
+      icon: <Database className='mr-2 h-4 w-4' />,
+      keywords: 'restora',
       requires: 'dashboard',
     },
-    { label: 'Users', href: '/users', icon: <Users className='mr-2 h-4 w-4' />, requires: 'users' },
     {
-      label: 'Teams',
-      href: '/teams',
-      icon: <UsersRound className='mr-2 h-4 w-4' />,
+      label: 'Destinations',
+      href: '/destinations',
+      icon: <FolderOutput className='mr-2 h-4 w-4' />,
+      keywords: 'restora backup',
       requires: 'dashboard',
     },
-    { label: 'Settings', href: '/settings', icon: <Settings className='mr-2 h-4 w-4' /> },
+    {
+      label: 'Notifiers',
+      href: '/notifiers',
+      icon: <Bell className='mr-2 h-4 w-4' />,
+      keywords: 'restora alerts',
+      requires: 'dashboard',
+    },
+    {
+      label: 'Workspace',
+      href: '/teams',
+      icon: <Building2 className='mr-2 h-4 w-4' />,
+      keywords: 'teams app',
+      requires: 'dashboard',
+    },
+    {
+      label: 'Settings',
+      href: '/settings',
+      icon: <Settings className='mr-2 h-4 w-4' />,
+      keywords: 'account preferences',
+    },
   ]
 
   const accountActions: CommandEntry[] = [
@@ -108,24 +129,48 @@ export function CommandPalette() {
     return appNav.filter((i) => !i.requires || pageAccess.includes(i.requires))
   })()
 
+  const restoraNav = visibleAppNav.filter(
+    (i) => ['/databases', '/destinations', '/notifiers'].includes(i.href),
+  )
+  const appNavItems = visibleAppNav.filter(
+    (i) => ['/teams', '/settings'].includes(i.href),
+  )
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder='Type a command or search…' />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
 
-        <CommandGroup heading='App'>
-          {visibleAppNav.map((item) => (
-            <CommandItem
-              key={item.href}
-              className='cursor-pointer py-2'
-              value={`${item.label} ${item.keywords || ''}`}
-              onSelect={() => go(item.href)}>
-              {item.icon}
-              {item.label}
-            </CommandItem>
-          ))}
-        </CommandGroup>
+        {restoraNav.length > 0 && (
+          <CommandGroup heading='Restora'>
+            {restoraNav.map((item) => (
+              <CommandItem
+                key={item.href}
+                className='cursor-pointer py-2'
+                value={`${item.label} ${item.keywords || ''}`}
+                onSelect={() => go(item.href)}>
+                {item.icon}
+                {item.label}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+
+        {appNavItems.length > 0 && (
+          <CommandGroup heading='App'>
+            {appNavItems.map((item) => (
+              <CommandItem
+                key={item.href}
+                className='cursor-pointer py-2'
+                value={`${item.label} ${item.keywords || ''}`}
+                onSelect={() => go(item.href)}>
+                {item.icon}
+                {item.label}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
 
         <CommandSeparator />
         <CommandGroup heading='Theme'>

@@ -17,7 +17,7 @@ const baseClass =
   'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left'
 const selectedClass = 'bg-sidebar-accent text-sidebar-accent-foreground'
 const unselectedClass = 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
-const iconWrapperClass = 'flex h-8 w-8 shrink-0 items-center justify-center rounded'
+const iconWrapperClass = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg'
 
 /**
  * Reusable list item for entity panes (databases, destinations, notifiers).

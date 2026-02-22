@@ -1,10 +1,9 @@
-export const PAGE_KEYS = ['dashboard', 'users'] as const
+export const PAGE_KEYS = ['dashboard'] as const
 
 export type PageKey = (typeof PAGE_KEYS)[number]
 
 export const PAGE_KEY_TO_PATH: Record<PageKey, string> = {
   dashboard: '/databases',
-  users: '/users',
 }
 
 export function requiredPageKeyForPath(pathname: string): PageKey {
@@ -13,7 +12,6 @@ export function requiredPageKeyForPath(pathname: string): PageKey {
     .replace(/\/+$/, '')}`
 
   if (path === '/databases') return 'dashboard'
-  if (path.startsWith('/users')) return 'users'
   if (path.startsWith('/teams')) return 'dashboard'
 
   return 'dashboard'
@@ -22,7 +20,7 @@ export function requiredPageKeyForPath(pathname: string): PageKey {
 /** Legacy keys stored in DB; normalize to PageKey when reading */
 export const LEGACY_KEY_TO_PAGE: Record<string, PageKey> = {
   admin_dashboard: 'dashboard',
-  admin_users: 'users',
+  admin_users: 'dashboard',
   admin_blog: 'dashboard',
   admin_teams: 'dashboard',
 }

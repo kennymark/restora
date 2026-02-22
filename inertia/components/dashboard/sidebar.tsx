@@ -88,11 +88,7 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
 
   const canSeeNavHref = (href: string) => {
     if (!pageAccess) return true
-    const key = href.startsWith('/teams')
-      ? 'dashboard'
-      : href.startsWith('/users')
-        ? 'users'
-        : 'dashboard'
+    const key = href.startsWith('/teams') ? 'dashboard' : 'dashboard'
     return pageAccess.includes(key)
   }
 
@@ -348,7 +344,7 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
       {/* Main content */}
       <main className={cn('flex-1 min-h-0 overflow-x-hidden bg-background flex flex-col', !fullHeight && 'overflow-y-auto')}>
         <CommandPalette />
-        <div className='shrink-0 sticky top-0 z-30 border-b border-border/40 bg-background/80 backdrop-blur-sm'>
+        <div className='shrink-0 sticky top-0 z-30 border-b border-border/40 bg-sidebar-background backdrop-blur-sm'>
           <div className='w-full flex h-14 items-center justify-between gap-2 px-4 sm:px-6'>
             <div className='flex items-center gap-2'>
               {isMobile && (

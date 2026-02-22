@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Database,
   HardDrive,
-  Mail,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
@@ -61,18 +60,9 @@ export default function Home(props: SharedProps) {
                     <Link href='/databases'>Open app</Link>
                   </Button>
                 ) : (
-                  <>
-                    <Button size='lg' asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
-                      <Link href='/login'>Get started</Link>
-                    </Button>
-                    <Button
-                      size='lg'
-                      variant='outline'
-                      asChild
-                      leftIcon={<Mail className='h-4 w-4' />}>
-                      <Link href='/contact'>Contact</Link>
-                    </Button>
-                  </>
+                  <Button size='lg' asChild rightIcon={<ArrowRight className='h-4 w-4' />}>
+                    <Link href='/login'>Get started</Link>
+                  </Button>
                 )}
               </HStack>
 

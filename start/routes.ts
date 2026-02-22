@@ -20,12 +20,10 @@ const HealthChecksController = () => import('#controllers/health_checks_controll
 const UsersController = () => import('#controllers/users_controller')
 const TwoFactorController = () => import('#controllers/two_factor_controller')
 const SessionsController = () => import('#controllers/sessions_controller')
-const ContactController = () => import('#controllers/contact_controller')
 const NotificationsController = () => import('#controllers/notifications_controller')
 const AuditsController = () => import('#controllers/audits_controller')
 const TeamsController = () => import('#controllers/teams_controller')
 const TeamInvitationsController = () => import('#controllers/team_invitations_controller')
-const ManagementUsersController = () => import('#controllers/management_users_controller')
 const ManagementTeamsController = () => import('#controllers/management_teams_controller')
 const SearchController = () => import('#controllers/search_controller')
 const RestoraBackupsController = () => import('#controllers/restora/backups_controller')
@@ -43,10 +41,6 @@ router.on('/home').renderInertia('home')
 router
   .group(() => {
     router.get('/dashboard', ({ response }) => response.redirect('/databases'))
-    router.get('/users', [ManagementUsersController, 'index'])
-    router.get('/users/:id/edit', [ManagementUsersController, 'edit'])
-    router.get('/users/:id', [ManagementUsersController, 'show'])
-    router.put('/users/:id', [ManagementUsersController, 'update'])
     router.get('/teams', [ManagementTeamsController, 'index'])
     router.get('/backups', ({ response }) => response.redirect('/databases'))
     router.get('/restore', ({ response }) => response.redirect('/databases'))
@@ -66,7 +60,6 @@ router
   .use(middleware.guest())
 
 // Public routes
-router.on('/contact').renderInertia('contact')
 router.on('/verify-email').renderInertia('verify-email')
 router.on('/verify-email-change').renderInertia('verify-email-change')
 router.get('/join', [TeamInvitationsController, 'joinPage'])
@@ -98,14 +91,6 @@ router
       .use(middleware.auth())
   })
   .prefix('api/v1/auth')
-  .use(throttle)
-
-// Public API routes
-router
-  .group(() => {
-    router.post('/contact', [ContactController, 'send'])
-  })
-  .prefix('api/v1')
   .use(throttle)
 
 router
@@ -211,9 +196,6 @@ router
   })
   .prefix('api/v1/notifiers')
   .use(middleware.auth())
-
-// Web route (kept for compatibility with non-AJAX form posts)
-router.post('/contact', [ContactController, 'send']).use(throttle)
 
 router
   .group(() => {
