@@ -193,6 +193,7 @@ router
   .group(() => {
     router.post('/', [RestoraNotifiersController, 'store'])
     router.put('/:id', [RestoraNotifiersController, 'update'])
+    router.post('/:id/send-test', [RestoraNotifiersController, 'sendTest'])
     router.delete('/:id', [RestoraNotifiersController, 'destroy'])
   })
   .prefix('api/v1/notifiers')

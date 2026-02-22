@@ -184,6 +184,17 @@ export default function RestoraNotifiers({
     },
   })
 
+  const sendTestMutation = useMutation({
+    mutationFn: (id: string) =>
+      api.post(`/notifiers/${id}/send-test` as '/notifiers/:id/send-test'),
+    onSuccess: () => {
+      toast.success('Test notification sent')
+    },
+    onError: (err: ServerErrorResponse) => {
+      toast.error(serverErrorResponder(err) ?? 'Failed to send test')
+    },
+  })
+
   function handleSaveTriggerEvents() {
     if (!selectedNotifierId) return
     const triggerEvents = Object.entries(triggerEnabled)
@@ -302,9 +313,12 @@ export default function RestoraNotifiers({
               <div className='flex items-center gap-2'>
                 <Button
                   variant='outline'
-                  onClick={() => toast.info('Send test not yet implemented')}>
+                  onClick={() =>
+                    selectedNotifierId && sendTestMutation.mutate(selectedNotifierId)
+                  }
+                  disabled={sendTestMutation.isPending}>
                   <Send className='mr-2 h-4 w-4' />
-                  Send test
+                  {sendTestMutation.isPending ? 'Sending…' : 'Send test'}
                 </Button>
                 <Button onClick={() => setAddOpen(true)}>
                   <Plus className='mr-2 h-4 w-4' />

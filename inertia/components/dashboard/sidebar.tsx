@@ -230,7 +230,7 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
           <img
             src='/logo.svg'
             alt='Restora'
-            className={cn('h-18')}
+            className='h-20 w-auto'
           />
         </Link>
 
@@ -272,10 +272,11 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
                 !isOpen && !isMobile && 'justify-center px-2',
               )}>
               <Avatar className='h-7 w-7'>
-                <AvatarFallback>
+                <AvatarFallback className='rounded-lg'>
                   {user?.fullName?.charAt(0) || user?.email?.charAt(0) || 'U'}
                 </AvatarFallback>
               </Avatar>
+
               {(isOpen || isMobile) && (
                 <div className='flex-1 overflow-hidden'>
                   <p className='truncate text-[13px] font-medium leading-4'>
@@ -351,9 +352,9 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
                   <Menu className='h-5 w-5' />
                 </Button>
               )}
-              <HeaderSearch />
             </div>
             <div className='flex items-center gap-2'>
+              <HeaderSearch />
               {user?.id && <NotificationCenter userId={user.id} />}
             </div>
           </div>

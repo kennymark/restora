@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import encryption from '@adonisjs/core/services/encryption'
 import Notifier from '#models/notifier'
+import { sendNotifierTest } from '#services/notifier_service'
 import {
   createNotifierValidator,
   updateNotifierTriggerEventsValidator,
@@ -72,6 +73,25 @@ export default class RestoraNotifiersController {
     notifier.triggerEvents = triggerEvents
     await notifier.save()
     return response.ok({ data: { notifier: notifier.serialize() } })
+  }
+
+  async sendTest({ params, response, auth }: HttpContext) {
+    const notifier = await Notifier.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    const config =
+      notifier.configEncrypted != null && notifier.configEncrypted !== ''
+        ? (encryption.decrypt(notifier.configEncrypted) as Record<string, unknown>)
+        : {}
+    try {
+      await sendNotifierTest(notifier.type, config)
+      return response.ok({ message: 'Test notification sent' })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to send test'
+      return response.badRequest({ message })
+    }
   }
 
   async destroy({ params, response, auth }: HttpContext) {

@@ -1,13 +1,14 @@
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { Head, router } from '@inertiajs/react'
 import { useMutation } from '@tanstack/react-query'
-import { FolderOutput, HardDrive, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Edit, FolderOutput, HardDrive, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
-import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
+import { DashboardPaneLayout } from '@/components/dashboard/pane-layout'
 import { PaneListItem } from '@/components/dashboard/pane-list-item'
+import { PaneTabsBar } from '@/components/dashboard/pane-tabs-bar'
 import { BaseModal } from '@/components/ui/base-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,7 +17,6 @@ import { SimpleSelect } from '@/components/ui/simple-select'
 import { StatCard } from '@/components/ui/stat-card'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { TableContainer } from '@/components/ui/table-container'
-import { PaneTabsBar } from '@/components/dashboard/pane-tabs-bar'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { type ServerErrorResponse, serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -284,12 +284,13 @@ export default function RestoraDestinations({
                   <div className='flex items-center gap-2'>
                     <Button
                       variant='outline'
+                      leftIcon={<Edit />}
                       onClick={() => toast.info('Edit not yet implemented')}>
-                      <Pencil className='mr-2 h-4 w-4' />
+
                       Edit
                     </Button>
                     <Button
-                      leftIcon={<Trash2 className='mr-2 h-4 w-4' />}
+                      leftIcon={<Trash2 />}
                       variant='outline'
                       className='text-destructive hover:text-destructive hover:bg-destructive/10'
                       onClick={() => selectedDestination && setDeleteId(selectedDestination.id)}>
@@ -329,11 +330,11 @@ export default function RestoraDestinations({
               <Label>Provider</Label>
               <SimpleSelect
                 value={provider}
+                onChange={(v) => setProvider(v as 'local' | 's3')}
                 options={[
                   { value: 'local', label: 'Local storage' },
                   { value: 's3', label: 'S3-compatible storage' },
                 ]}
-                onChange={(v) => setProvider(v as 'local' | 's3')}
               />
             </div>
             <div className='grid gap-2'>
