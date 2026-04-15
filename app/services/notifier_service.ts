@@ -1,3 +1,5 @@
+import type { WebhookPayload } from '#types/webhook'
+
 const TEST_MESSAGE = 'Restora test notification — if you see this, your notifier is working.'
 
 export type BackupEventPayload = {
@@ -15,6 +17,19 @@ type SlackConfig = { webhookUrl: string }
 type TelegramConfig = { botToken: string; chatId: string }
 type WebhookConfig = { url: string; method?: string; headers?: Record<string, string> }
 
+function assertAbsoluteHttpUrl(url: string, label: string): void {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(`${label} must use http:// or https://`)
+    }
+  } catch {
+    throw new Error(
+      `${label} must be a full URL (e.g. https://example.com/webhooks/…). Relative paths are not allowed.`,
+    )
+  }
+}
+
 function formatBackupMessage(payload: BackupEventPayload): string {
   const parts = [
     `Backup ${payload.status}`,
@@ -25,6 +40,29 @@ function formatBackupMessage(payload: BackupEventPayload): string {
     payload.error ? `Error: ${payload.error}` : null,
   ].filter(Boolean)
   return parts.join(' • ')
+}
+
+function backupEventToWebhookPayload(payload: BackupEventPayload, message: string): WebhookPayload {
+  const event =
+    payload.event === 'backup.success' ? ('event.success' as const) : ('event.failed' as const)
+  return {
+    event,
+    operation: 'backup',
+    database: payload.databaseName,
+    timestamp: payload.timestamp,
+    backupId: payload.backupId,
+    message,
+  }
+}
+
+function testWebhookPayload(): WebhookPayload {
+  return {
+    event: 'event.test',
+    operation: 'backup',
+    database: '__restora_test__',
+    timestamp: new Date().toISOString(),
+    message: TEST_MESSAGE,
+  }
 }
 
 export async function sendSlackTest(config: SlackConfig): Promise<void> {
@@ -56,24 +94,23 @@ export async function sendTelegramTest(config: TelegramConfig): Promise<void> {
 }
 
 export async function sendWebhookTest(config: WebhookConfig): Promise<void> {
+  assertAbsoluteHttpUrl(config.url, 'Webhook URL')
   const method = (config.method ?? 'POST').toUpperCase()
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...config.headers,
   }
+
+  const body: WebhookPayload = testWebhookPayload()
+
   const res = await fetch(config.url, {
     method,
     headers,
-    body: JSON.stringify({
-      event: 'test',
-      message: TEST_MESSAGE,
-      source: 'restora',
-      timestamp: new Date().toISOString(),
-    }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`Webhook failed (${res.status}): ${body || res.statusText}`)
+    const errText = await res.text()
+    throw new Error(`Webhook failed (${res.status}): ${errText || res.statusText}`)
   }
 }
 
@@ -152,15 +189,17 @@ export async function sendBackupEventToNotifier(
   if (type === 'webhook') {
     const url = config.url as string
     if (!url) return
+    assertAbsoluteHttpUrl(url, 'Webhook URL')
     const method = ((config.method as string) ?? 'POST').toUpperCase()
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(config.headers as Record<string, string>),
     }
+    const body: WebhookPayload = backupEventToWebhookPayload(payload, text)
     const res = await fetch(url, {
       method,
       headers,
-      body: JSON.stringify({ ...payload, message: text }),
+      body: JSON.stringify(body),
     })
     if (!res.ok) {
       const body = await res.text()

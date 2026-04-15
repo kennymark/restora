@@ -158,6 +158,7 @@ router
 router
   .group(() => {
     router.post('/', [RestoraDestinationsController, 'store'])
+    router.put('/:id', [RestoraDestinationsController, 'update'])
     router.delete('/:id', [RestoraDestinationsController, 'destroy'])
   })
   .prefix('api/v1/destinations')

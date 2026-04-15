@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import encryption from '@adonisjs/core/services/encryption'
 import Destination from '#models/destination'
-import { createDestinationValidator } from '#validators/destination'
+import { createDestinationValidator, updateDestinationValidator } from '#validators/destination'
 
 function getConfigDisplay(
   provider: string,
@@ -76,6 +76,54 @@ export default class RestoraDestinationsController {
     })
 
     return response.created({ data: { destination } })
+  }
+
+  async update({ params, request, response, auth }: HttpContext) {
+    const destination = await Destination.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    const { name, localPath, s3Bucket, s3Region, s3AccessKey, s3SecretKey } =
+      await request.validateUsing(updateDestinationValidator)
+
+    let existingConfig: Record<string, string> = {}
+    try {
+      existingConfig = encryption.decrypt(destination.configEncrypted) as Record<string, string>
+    } catch {
+      return response.badRequest({ error: 'Could not read destination configuration' })
+    }
+
+    let config: Record<string, string>
+    if (destination.provider === 'local') {
+      const path =
+        localPath !== undefined && localPath.trim().length > 0
+          ? localPath.trim()
+          : (existingConfig.path ?? '/var/backups')
+      config = { path }
+    } else {
+      const bucket = (s3Bucket?.trim() || existingConfig.bucket || '').trim()
+      if (!bucket) {
+        return response.badRequest({ error: 'Bucket is required for S3 destinations' })
+      }
+      config = {
+        bucket,
+        region: s3Region?.trim() || existingConfig.region || '',
+        accessKeyId: s3AccessKey?.trim() || existingConfig.accessKeyId || '',
+        secretAccessKey:
+          s3SecretKey !== undefined && s3SecretKey.length > 0
+            ? s3SecretKey
+            : (existingConfig.secretAccessKey ?? ''),
+      }
+      if (existingConfig.endpoint) {
+        config.endpoint = existingConfig.endpoint
+      }
+    }
+
+    const configEncrypted = encryption.encrypt(config)
+    await destination.merge({ name: name.trim(), configEncrypted }).save()
+
+    return response.ok({ data: { destination } })
   }
 
   async destroy({ params, response, auth }: HttpContext) {

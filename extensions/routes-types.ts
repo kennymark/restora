@@ -40,6 +40,7 @@ export const API_ROUTES = {
   PUT: ['/user/profile',
     '/user/password',
     '/user/settings',
+    '/destinations/:id',
     '/notifiers/:id'] as const,
   DELETE: ['/user/avatar',
     '/user/account',

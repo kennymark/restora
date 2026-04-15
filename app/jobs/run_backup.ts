@@ -1,14 +1,13 @@
 import { join } from 'node:path'
 import app from '@adonisjs/core/services/app'
-import encryption from '@adonisjs/core/services/encryption'
 import logger from '@adonisjs/core/services/logger'
 import { exponentialBackoff, Job } from '@adonisjs/queue'
 import type { JobOptions } from '@adonisjs/queue/types'
 import { DateTime } from 'luxon'
+import DeliverNotifierEvent from '#jobs/deliver_notifier_event'
 import Backup from '#models/backup'
 import Database from '#models/database'
 import type { BackupEventPayload } from '#services/notifier_service'
-import { sendBackupEventToNotifier } from '#services/notifier_service'
 import { pgDump } from '#services/pg_backup_service'
 
 /** Default backup directory when destination has no path (writable by the app). */
@@ -38,28 +37,11 @@ async function notifyBackupEvent(
     const events = notifier.triggerEvents ?? []
     if (!events.includes(event)) continue
 
-    let config: Record<string, unknown> = {}
-    if (notifier.configEncrypted) {
-      try {
-        config = encryption.decrypt(notifier.configEncrypted) as Record<string, unknown>
-      } catch {
-        logger.warn({ notifierId: notifier.id }, 'Failed to decrypt notifier config, skipping')
-        continue
-      }
-    }
-
-    try {
-      await sendBackupEventToNotifier(
-        notifier.type as 'slack' | 'telegram' | 'webhook',
-        config,
-        fullPayload,
-      )
-    } catch (err) {
-      logger.error(
-        { err, notifierId: notifier.id, event },
-        'Failed to send backup event to notifier',
-      )
-    }
+    await DeliverNotifierEvent.dispatch({
+      kind: 'backup',
+      notifierId: notifier.id,
+      backupPayload: fullPayload,
+    })
   }
 }
 

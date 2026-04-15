@@ -1,8 +1,8 @@
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { Head, router } from '@inertiajs/react'
 import { useMutation } from '@tanstack/react-query'
-import { Edit, FolderOutput, HardDrive, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { Edit, FolderOutput, HardDrive, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { EntityPane } from '@/components/dashboard/entity-pane'
 import { PaneEmptyState } from '@/components/dashboard/pane-empty-state'
@@ -45,6 +45,15 @@ type CreateDestinationPayload = {
   s3SecretKey?: string
 }
 
+type UpdateDestinationPayload = {
+  name: string
+  localPath?: string
+  s3Bucket?: string
+  s3Region?: string
+  s3AccessKey?: string
+  s3SecretKey?: string
+}
+
 function getProviderInfo(provider: string) {
   switch (provider) {
     case 's3':
@@ -80,6 +89,15 @@ export default function RestoraDestinations({
   const [s3SecretKey, setS3SecretKey] = useState('')
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
+  const [editOpen, setEditOpen] = useState(false)
+  const [editProvider, setEditProvider] = useState<'local' | 's3'>('local')
+  const [editName, setEditName] = useState('')
+  const [editLocalPath, setEditLocalPath] = useState('')
+  const [editS3Bucket, setEditS3Bucket] = useState('')
+  const [editS3Region, setEditS3Region] = useState('')
+  const [editS3AccessKey, setEditS3AccessKey] = useState('')
+  const [editS3SecretKey, setEditS3SecretKey] = useState('')
+
   const createMutation = useMutation({
     mutationFn: (payload: CreateDestinationPayload) =>
       api.post<{ data: { destination: DestinationRow } }>('/destinations', payload),
@@ -103,6 +121,19 @@ export default function RestoraDestinations({
     },
     onError: (err: ServerErrorResponse) => {
       toast.error(serverErrorResponder(err) || 'Failed to remove storage')
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateDestinationPayload }) =>
+      api.put<{ data: { destination: DestinationRow } }>(`/destinations/${id}`, payload),
+    onSuccess: () => {
+      toast.success('Destination updated')
+      setEditOpen(false)
+      router.reload()
+    },
+    onError: (err: ServerErrorResponse) => {
+      toast.error(serverErrorResponder(err) || 'Failed to update destination')
     },
   })
 
@@ -139,12 +170,79 @@ export default function RestoraDestinations({
     createMutation.mutate(payload)
   }
 
+  function openEdit() {
+    if (!selectedDestination) return
+    const p = selectedDestination.provider === 's3' ? 's3' : 'local'
+    setEditProvider(p)
+    setEditName(selectedDestination.name)
+    if (p === 'local') {
+      setEditLocalPath(configDisplay?.path ?? '')
+      setEditS3Bucket('')
+      setEditS3Region('')
+      setEditS3AccessKey('')
+      setEditS3SecretKey('')
+    } else {
+      setEditLocalPath('')
+      setEditS3Bucket(configDisplay?.bucket ?? '')
+      setEditS3Region(configDisplay?.region ?? '')
+      setEditS3AccessKey('')
+      setEditS3SecretKey('')
+    }
+    setEditOpen(true)
+  }
+
+  function handleEditSave() {
+    if (!selectedDestination) return
+    if (!editName.trim()) {
+      toast.error('Name is required')
+      return
+    }
+    const payload: UpdateDestinationPayload = { name: editName.trim() }
+    if (editProvider === 'local') {
+      payload.localPath = editLocalPath.trim() || undefined
+    } else {
+      if (!editS3Bucket.trim()) {
+        toast.error('Bucket is required for S3')
+        return
+      }
+      payload.s3Bucket = editS3Bucket.trim()
+      payload.s3Region = editS3Region.trim()
+      if (editS3AccessKey.trim()) {
+        payload.s3AccessKey = editS3AccessKey.trim()
+      }
+      if (editS3SecretKey.length > 0) {
+        payload.s3SecretKey = editS3SecretKey
+      }
+    }
+    updateMutation.mutate({ id: selectedDestination.id, payload })
+  }
+
   const handleSelectDestination = (id: string) => {
     router.get('/destinations', { destinationId: id }, { preserveState: true, replace: true })
   }
 
   const selectedDestination = destinations.find((d) => d.id === selectedDestinationId)
   const providerInfo = selectedDestination ? getProviderInfo(selectedDestination.provider) : null
+
+  useEffect(() => {
+    if (!selectedDestination) return
+    const p = selectedDestination.provider === 's3' ? 's3' : 'local'
+    setEditProvider(p)
+    setEditName(selectedDestination.name)
+    if (p === 'local') {
+      setEditLocalPath(configDisplay?.path ?? '')
+      setEditS3Bucket('')
+      setEditS3Region('')
+      setEditS3AccessKey('')
+      setEditS3SecretKey('')
+    } else {
+      setEditLocalPath('')
+      setEditS3Bucket(configDisplay?.bucket ?? '')
+      setEditS3Region(configDisplay?.region ?? '')
+      setEditS3AccessKey('')
+      setEditS3SecretKey('')
+    }
+  }, [selectedDestination, configDisplay])
 
   const configEntries: [string, string][] = (() => {
     if (!configDisplay) return []
@@ -282,11 +380,7 @@ export default function RestoraDestinations({
                   </TableContainer>
 
                   <div className='flex items-center gap-2'>
-                    <Button
-                      variant='outline'
-                      leftIcon={<Edit />}
-                      onClick={() => toast.info('Edit not yet implemented')}>
-
+                    <Button variant='outline' leftIcon={<Edit />} onClick={openEdit}>
                       Edit
                     </Button>
                     <Button
@@ -306,14 +400,186 @@ export default function RestoraDestinations({
                 </TabsContent>
 
                 <TabsContent value='settings' className='mt-0'>
-                  <div className='rounded-md border border-border bg-card p-8 text-center text-muted-foreground'>
-                    Destination settings.
+                  <div className='rounded-md border border-border bg-card p-6 space-y-6'>
+                    <div className='space-y-4 max-w-xl'>
+                      <div className='grid gap-2'>
+                        <Label>Provider</Label>
+                        <p className='text-sm text-muted-foreground rounded-md border border-border bg-muted/30 px-3 py-2'>
+                          {editProvider === 'local' ? 'Local storage' : 'S3-compatible storage'}
+                        </p>
+                      </div>
+
+                      <div className='grid gap-2'>
+                        <Label htmlFor='settings-dest-name'>Name</Label>
+                        <Input
+                          id='settings-dest-name'
+                          placeholder='My backup storage'
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                        />
+                      </div>
+
+                      {editProvider === 'local' && (
+                        <div className='grid gap-2'>
+                          <Label htmlFor='settings-local-path'>Path</Label>
+                          <Input
+                            id='settings-local-path'
+                            placeholder='/var/backups/restora'
+                            value={editLocalPath}
+                            onChange={(e) => setEditLocalPath(e.target.value)}
+                          />
+                        </div>
+                      )}
+
+                      {editProvider === 's3' && (
+                        <>
+                          <div className='grid gap-2'>
+                            <Label htmlFor='settings-s3-bucket'>Bucket</Label>
+                            <Input
+                              id='settings-s3-bucket'
+                              placeholder='my-bucket'
+                              value={editS3Bucket}
+                              onChange={(e) => setEditS3Bucket(e.target.value)}
+                            />
+                          </div>
+                          <div className='grid gap-2'>
+                            <Label htmlFor='settings-s3-region'>Region</Label>
+                            <Input
+                              id='settings-s3-region'
+                              placeholder='us-east-1'
+                              value={editS3Region}
+                              onChange={(e) => setEditS3Region(e.target.value)}
+                            />
+                          </div>
+                          <div className='grid gap-2'>
+                            <Label htmlFor='settings-s3-access'>Access Key ID</Label>
+                            <Input
+                              id='settings-s3-access'
+                              placeholder='Leave blank to keep current'
+                              value={editS3AccessKey}
+                              onChange={(e) => setEditS3AccessKey(e.target.value)}
+                              autoComplete='off'
+                            />
+                          </div>
+                          <div className='grid gap-2'>
+                            <Label htmlFor='settings-s3-secret'>Secret Access Key</Label>
+                            <Input
+                              id='settings-s3-secret'
+                              type='password'
+                              placeholder='Leave blank to keep current'
+                              value={editS3SecretKey}
+                              onChange={(e) => setEditS3SecretKey(e.target.value)}
+                              autoComplete='off'
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    <div className='flex items-center gap-2'>
+                      <Button onClick={handleEditSave} disabled={updateMutation.isPending}>
+                        {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+                      </Button>
+                      <Button
+                        variant='outline'
+                        className='text-destructive hover:text-destructive hover:bg-destructive/10'
+                        onClick={() => selectedDestination && setDeleteId(selectedDestination.id)}>
+                        <Trash2 className='mr-2 h-4 w-4' />
+                        Remove destination
+                      </Button>
+                    </div>
                   </div>
                 </TabsContent>
               </Tabs>
             </div>
           )}
         </div>
+
+        <BaseModal
+          open={editOpen}
+          onOpenChange={(open) => {
+            setEditOpen(open)
+          }}
+          title='Edit destination'
+          description='Update this storage location. For S3, leave access keys blank to keep the current values.'
+          primaryText='Save'
+          secondaryText='Cancel'
+          isLoading={updateMutation.isPending}
+          onPrimaryAction={handleEditSave}
+          className='sm:max-w-md'>
+          <div className='grid gap-4'>
+            <div className='grid gap-2'>
+              <Label>Provider</Label>
+              <p className='text-sm text-muted-foreground rounded-md border border-border bg-muted/30 px-3 py-2'>
+                {editProvider === 'local' ? 'Local storage' : 'S3-compatible storage'}
+              </p>
+            </div>
+            <div className='grid gap-2'>
+              <Label htmlFor='edit-dest-name'>Name</Label>
+              <Input
+                id='edit-dest-name'
+                placeholder='My backup storage'
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+
+            {editProvider === 'local' && (
+              <div className='grid gap-2'>
+                <Label htmlFor='edit-local-path'>Path</Label>
+                <Input
+                  id='edit-local-path'
+                  placeholder='/var/backups/restora'
+                  value={editLocalPath}
+                  onChange={(e) => setEditLocalPath(e.target.value)}
+                />
+              </div>
+            )}
+            {editProvider === 's3' && (
+              <>
+                <div className='grid gap-2'>
+                  <Label htmlFor='edit-s3-bucket'>Bucket</Label>
+                  <Input
+                    id='edit-s3-bucket'
+                    placeholder='my-bucket'
+                    value={editS3Bucket}
+                    onChange={(e) => setEditS3Bucket(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='edit-s3-region'>Region</Label>
+                  <Input
+                    id='edit-s3-region'
+                    placeholder='us-east-1'
+                    value={editS3Region}
+                    onChange={(e) => setEditS3Region(e.target.value)}
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='edit-s3-access'>Access Key ID</Label>
+                  <Input
+                    id='edit-s3-access'
+                    placeholder='Leave blank to keep current'
+                    value={editS3AccessKey}
+                    onChange={(e) => setEditS3AccessKey(e.target.value)}
+                    autoComplete='off'
+                  />
+                </div>
+                <div className='grid gap-2'>
+                  <Label htmlFor='edit-s3-secret'>Secret Access Key</Label>
+                  <Input
+                    id='edit-s3-secret'
+                    type='password'
+                    placeholder='Leave blank to keep current'
+                    value={editS3SecretKey}
+                    onChange={(e) => setEditS3SecretKey(e.target.value)}
+                    autoComplete='off'
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        </BaseModal>
 
         <BaseModal
           open={addOpen}

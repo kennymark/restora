@@ -35,13 +35,15 @@ export function SimpleSelect({
   disabled,
   className,
 }: SimpleSelectProps) {
+  const selectedOption = options.find((option) => option.value === value)
+
   return (
     <Select
       value={value}
       onValueChange={(v) => onChange(v ?? '')}
       disabled={disabled}>
       <SelectTrigger className={cn(className)}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder}>{selectedOption?.label}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map((opt) => (

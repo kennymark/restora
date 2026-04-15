@@ -20,8 +20,16 @@ export const createNotifierValidator = vine.compile(
   }),
 )
 
-export const updateNotifierTriggerEventsValidator = vine.compile(
+/** Partial update: include only fields to change. Empty strings for secrets/URLs keep existing values. */
+export const updateNotifierValidator = vine.compile(
   vine.object({
-    triggerEvents: vine.array(vine.enum(TRIGGER_EVENT_KEYS)),
+    name: vine.string().trim().minLength(1).maxLength(255).optional(),
+    triggerEvents: vine.array(vine.enum(TRIGGER_EVENT_KEYS)).optional(),
+    webhookUrl: vine.string().trim().optional(),
+    botToken: vine.string().trim().optional(),
+    chatId: vine.string().trim().optional(),
+    url: vine.string().trim().optional(),
+    method: vine.enum(['POST', 'PUT', 'PATCH']).optional(),
+    headersJson: vine.string().optional(),
   }),
 )

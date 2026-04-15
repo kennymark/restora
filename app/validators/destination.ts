@@ -11,3 +11,15 @@ export const createDestinationValidator = vine.compile(
     s3SecretKey: vine.string().optional(),
   }),
 )
+
+/** Update payload: provider is unchanged; omit S3 keys to keep existing credentials. */
+export const updateDestinationValidator = vine.compile(
+  vine.object({
+    name: vine.string().trim().minLength(1).maxLength(255),
+    localPath: vine.string().trim().optional(),
+    s3Bucket: vine.string().trim().optional(),
+    s3Region: vine.string().trim().optional(),
+    s3AccessKey: vine.string().trim().optional(),
+    s3SecretKey: vine.string().optional(),
+  }),
+)
