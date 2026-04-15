@@ -108,8 +108,24 @@ Ensure queue tables exist (`node ace migration:run` includes the queue migration
 4. Start the web server: `npm start`
 5. Start a queue worker (if `QUEUE_DRIVER` is `database` or `redis`): `node ace queue:work`
 
-Use a process manager (e.g. PM2) and reverse proxy in production. Run at least two processes: the web server and the queue worker. Health: `GET /health`.
+### PM2 (same machine)
 
-## License
+Run both the app server and queue worker on the same machine as separate PM2 processes:
 
-UNLICENSED
+```bash
+pm2 start "npm start" --name restora-app
+pm2 start "node ace queue:work" --name restora-queue
+pm2 save
+pm2 startup
+```
+
+Check status/logs:
+
+```bash
+pm2 status
+pm2 logs restora-app
+pm2 logs restora-queue
+```
+
+Use a reverse proxy in front of the app process. Health endpoint: `GET /health`.
+
