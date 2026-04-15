@@ -42,7 +42,7 @@
     "#extensions/*": "./extensions/*.js",
     "#utils/*": "./app/utils/*.js",
     "#audit_resolvers/*": "./app/audit_resolvers/*.js",
-    "#boss/*": "./boss/*.js"
+    "#jobs/*": "./app/jobs/*.js"
   },
   "dependencies": {
     "@adonisjs/ally": "^5.1.1",
@@ -55,6 +55,7 @@
     "@adonisjs/lucid": "^21.8.2",
     "@adonisjs/lucid-slugify": "^3.0.0",
     "@adonisjs/mail": "^9.2.2",
+    "@adonisjs/queue": "^0.4.0",
     "@adonisjs/session": "^7.7.1",
     "@adonisjs/shield": "^8.2.0",
     "@adonisjs/static": "^1.1.1",
@@ -84,7 +85,6 @@
     "lucide-react": "^0.542.0",
     "luxon": "^3.7.2",
     "pg": "^8.18.0",
-    "pg-boss": "^12.13.0",
     "qrcode": "^1.5.4",
     "react": "^19.1.1",
     "react-day-picker": "^9.13.0",

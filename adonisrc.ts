@@ -32,6 +32,7 @@ export default defineConfig({
     () => import('@jrmc/adonis-attachment/commands'),
     () => import('@adonisjs/cache/commands'),
     () => import('@adonisjs/session/commands'),
+    () => import('@adonisjs/queue/commands')
   ],
 
   /*
@@ -67,6 +68,7 @@ export default defineConfig({
     () => import('@adonisjs/limiter/limiter_provider'),
     () => import('@adonisjs/ally/ally_provider'),
     () => import('@stouder-io/adonis-auditing/auditing_provider'),
+    () => import('@adonisjs/queue/queue_provider')
   ],
 
   /*
@@ -82,7 +84,10 @@ export default defineConfig({
     () => import('#start/kernel'),
     () => import('#start/events'),
     () => import('#start/email'),
-    () => import('#start/boss'),
+    {
+      file: () => import('#start/scheduler'),
+      environment: ['web'],
+    }
   ],
 
   /*

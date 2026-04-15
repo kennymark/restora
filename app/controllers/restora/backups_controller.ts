@@ -1,6 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import logger from '@adonisjs/core/services/logger'
-import { runBackupJob } from '#boss/jobs/run_backup'
+import RunBackup from '#jobs/run_backup'
 import Backup from '#models/backup'
 import Database from '#models/database'
 import Destination from '#models/destination'
@@ -47,11 +47,14 @@ export default class RestoraBackupsController {
       createdByUserId: auth.user!.id,
     })
 
-    logger.info({ backupId: backup.id, databaseId, type }, 'Backup created, scheduling run-backup job')
-    await runBackupJob.schedule({ backupId: backup.id })
+    logger.info({ backupId: backup.id, databaseId, type }, 'Backup created, dispatching run-backup job')
+    await RunBackup.dispatch({ backupId: backup.id })
 
     if (type === 'scheduled' && scheduleCron) {
-      await runBackupJob.scheduleCron(scheduleCron, { backupId: backup.id })
+      await RunBackup.schedule({ backupId: backup.id })
+        .id(`run-backup-schedule-${backup.id}`)
+        .cron(scheduleCron)
+        .run()
     }
 
     return response.created({ data: { backup } })
