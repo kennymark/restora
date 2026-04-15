@@ -78,6 +78,13 @@ App: `http://localhost:3333`
    npm run dev
    ```
 
+4. **Queue worker** (if `QUEUE_DRIVER` is `database` or `redis`)  
+   In a second terminal, start the worker so backup jobs and schedules run:
+   ```bash
+   node ace queue:work
+   ```
+   With `QUEUE_DRIVER=sync`, jobs run in the same process and a separate worker is not required (handy for quick local testing).
+
 ### Environment variables
 
 See `.env.example`. Key options:
@@ -89,18 +96,41 @@ See `.env.example`. Key options:
 - Google OAuth: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 - Drive: `DRIVE_DISK`
 - Database: `DB_CONNECTION`, `DB_*` for PostgreSQL
-
+- Queue: `QUEUE_DRIVER` — `database` (default in `.env.example`, uses PostgreSQL via Lucid), `sync` (in-process, no worker), or `redis` (requires [Redis configuration](https://docs.adonisjs.com/guides/digging-deeper/queues#redis))
 
 API docs (Swagger): **GET /docs** (RapiDoc UI).
+
+## Background jobs (queue)
+
+Backups are dispatched with [@adonisjs/queue](https://docs.adonisjs.com/guides/digging-deeper/queues). When `QUEUE_DRIVER` is `database` or `redis`, work is processed by a **separate worker process**, not by the HTTP server.
+
+**Development**
+
+```bash
+node ace queue:work
+```
+
+Run this alongside `npm run dev`. Optional flags: `node ace queue:work --queue=default --concurrency=5`.
+
+**Production**
+
+Run the worker with the same environment as the web app (same `.env`, `NODE_ENV=production`), for example as a second PM2 process or container:
+
+```bash
+node ace queue:work
+```
+
+Ensure queue tables exist (`node ace migration:run` includes the queue migration when using the database driver).
 
 ## Deployment
 
 1. Set production env vars (including `APP_KEY`, `NODE_ENV=production`, DB, SMTP, etc.).
 2. Build: `npm run build`
 3. Migrate: `node ace migration:run`
-4. Start: `npm start`
+4. Start the web server: `npm start`
+5. Start a queue worker (if `QUEUE_DRIVER` is `database` or `redis`): `node ace queue:work`
 
-Use a process manager (e.g. PM2) and reverse proxy in production. Health: `GET /health`.
+Use a process manager (e.g. PM2) and reverse proxy in production. Run at least two processes: the web server and the queue worker. Health: `GET /health`.
 
 ## License
 
