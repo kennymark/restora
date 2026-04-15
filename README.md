@@ -4,6 +4,8 @@
 
 Built with AdonisJS v6, Inertia.js, React 19, TypeScript, and Tailwind CSS. Includes authentication, teams & invitations, two-factor auth, session management, and an admin area with role-based page access.
 
+**Status:** Incomplete — documentation and behavior may change.
+
 ## What's Included
 
 ### Backend (AdonisJS v6)
