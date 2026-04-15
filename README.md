@@ -6,40 +6,18 @@ Built with AdonisJS v6, Inertia.js, React 19, TypeScript, and Tailwind CSS. Incl
 
 **Status:** Incomplete — documentation and behavior may change.
 
+## Screenshots
+
+![Databases page](./resources/screenshots/databases.png)
+![Destinations page](./resources/screenshots/destinations.png)
+
 ## What's Included
 
-### Backend (AdonisJS v6)
-
-- **Framework**: AdonisJS v6 with TypeScript
-- **Database**: Lucid ORM with SQLite (better-sqlite3); switchable to PostgreSQL, MySQL, etc.
-- **Authentication**
-  - Email/password login and logout with remember me
-  - Password reset (forgot password flow with email tokens)
-  - Google OAuth2 (Ally)
-  - Redirect back to intended URL after login
-- **Two-factor authentication (2FA)**: TOTP setup, enable/disable, verify, recovery codes
-- **Sessions**: Session tagging for “active sessions” list; view and revoke sessions (single or all) via Settings. Supports cookie or database session store.
-- **Teams & invitations**
-  - Workspaces, workspace members and roles (owner, admin, member)
-  - Invite by email with optional page-level access
-  - Join flow (authenticated or guest sign-up via invite link)
-- **Admin area**
-  - Dashboard, Users (list/show/edit), Teams (members + invitations)
-  - Page access gated by team membership and `pages` on admin team
-- **Other**
-  - Audits API (index, recent)
-  - Notifications (in-app: list, mark read, delete)
-  - Contact form (public)
-  - Email verification and email-change verification
-  - Rate limiting (global and per-route)
-  - VineJS validation, Shield (CSRF), health checks (DB, memory, disk)
-
-### Frontend (React + Inertia)
-
-- **Stack**: React 19, TypeScript, Inertia.js, Vite 6
-- **Styling**: Tailwind CSS
-- **UI**: shadcn/ui (Radix primitives), Lucide icons, Sonner toasts
-- **Pages**: Home, Login, Forgot/Reset password, Verify email(s), Contact; Dashboard, Settings (profile, password, 2FA, sessions, notifications); Admin (dashboard, users, teams); Teams (index, join invite)
+- AdonisJS v6 + TypeScript backend with Lucid ORM.
+- Backup management flows with destinations, schedules, queue jobs, and restore tooling.
+- Auth stack: email/password, Google OAuth, 2FA, password reset, email verification, and sessions.
+- Collaboration: workspaces, roles, invitations, and admin area with page-level access.
+- React 19 + Inertia frontend with Tailwind and shadcn/ui components.
 
 ## Getting Started
 
