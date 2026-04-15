@@ -1,6 +1,7 @@
-import { belongsTo, column } from '@adonisjs/lucid/orm'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { belongsTo, column, manyToMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, ManyToMany } from '@adonisjs/lucid/types/relations'
 import type { DateTime } from 'luxon'
+import Database from './database.js'
 import SuperBaseModel from './super_base.js'
 import User from './user.js'
 
@@ -33,6 +34,13 @@ export default class Notifier extends SuperBaseModel {
 
   @belongsTo(() => User, { foreignKey: 'createdByUserId' })
   declare createdBy: BelongsTo<typeof User>
+
+  @manyToMany(() => Database, {
+    pivotTable: 'database_notifiers',
+    pivotForeignKey: 'notifier_id',
+    pivotRelatedForeignKey: 'database_id',
+  })
+  declare databases: ManyToMany<typeof Database>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

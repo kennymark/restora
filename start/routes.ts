@@ -167,6 +167,7 @@ router
 router
   .group(() => {
     router.post('/', [RestoraDatabasesController, 'store'])
+    router.put('/:id/notifiers', [RestoraDatabasesController, 'updateNotifiers'])
     router.delete('/:id', [RestoraDatabasesController, 'destroy'])
   })
   .prefix('api/v1/databases')

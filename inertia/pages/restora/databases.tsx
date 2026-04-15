@@ -33,6 +33,8 @@ type PredefinedSchedule = { label: string; cron: string; value: string }
 const VALID_TABS = ['backups', 'restores', 'settings'] as const
 type TabValue = (typeof VALID_TABS)[number]
 
+type RawNotifier = { id: string; type: string; name: string }
+
 interface DatabasesProps extends SharedProps {
   databases: RawDatabase[]
   selectedDatabaseId: string | null
@@ -42,6 +44,8 @@ interface DatabasesProps extends SharedProps {
   predefinedSchedules?: PredefinedSchedule[]
   restores?: RawRestoreOperation[]
   lastBackups?: RawBackup[]
+  notifiers?: RawNotifier[]
+  enabledNotifierIds?: string[]
   stats?: {
     totalBackups: number
     successfulBackups: number
@@ -91,6 +95,8 @@ export default function RestoraDatabases({
   predefinedSchedules = [],
   restores = [],
   lastBackups = [],
+  notifiers = [],
+  enabledNotifierIds = [],
   stats,
 }: DatabasesProps) {
   const { query, updateQuery } = useInertiaParams()
@@ -214,7 +220,11 @@ export default function RestoraDatabases({
               <TabsContent value='settings' className='mt-0'>
                 <DatabaseSettingsTab
                   database={selectedDatabase ?? null}
+                  databaseId={selectedDatabaseId}
                   typeLabel={typeInfo?.label ?? '—'}
+                  notifiers={notifiers}
+                  enabledNotifierIds={enabledNotifierIds}
+                  onNotifiersUpdated={() => router.reload()}
                   onTestConnection={() => toast.info('Test connection not yet implemented')}
                   onRemoveDatabase={() => selectedDatabase && setDeleteId(selectedDatabase.id)}
                 />

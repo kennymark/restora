@@ -1,8 +1,31 @@
 const TEST_MESSAGE = 'Restora test notification — if you see this, your notifier is working.'
 
+export type BackupEventPayload = {
+  event: 'backup.success' | 'backup.failed'
+  backupId: string
+  databaseName: string
+  status: string
+  durationSeconds?: number
+  sizeBytes?: number
+  error?: string
+  timestamp: string
+}
+
 type SlackConfig = { webhookUrl: string }
 type TelegramConfig = { botToken: string; chatId: string }
 type WebhookConfig = { url: string; method?: string; headers?: Record<string, string> }
+
+function formatBackupMessage(payload: BackupEventPayload): string {
+  const parts = [
+    `Backup ${payload.status}`,
+    `Database: ${payload.databaseName}`,
+    `Backup ID: ${payload.backupId}`,
+    payload.durationSeconds != null ? `Duration: ${payload.durationSeconds}s` : null,
+    payload.sizeBytes != null ? `Size: ${(payload.sizeBytes / 1024).toFixed(1)} KB` : null,
+    payload.error ? `Error: ${payload.error}` : null,
+  ].filter(Boolean)
+  return parts.join(' • ')
+}
 
 export async function sendSlackTest(config: SlackConfig): Promise<void> {
   const res = await fetch(config.webhookUrl, {
@@ -84,4 +107,65 @@ export async function sendNotifierTest(
     return
   }
   throw new Error(`Unknown notifier type: ${type}`)
+}
+
+/**
+ * Send a backup event to a single notifier. Config must be decrypted.
+ */
+export async function sendBackupEventToNotifier(
+  type: 'slack' | 'telegram' | 'webhook',
+  config: Record<string, unknown>,
+  payload: BackupEventPayload,
+): Promise<void> {
+  const text = formatBackupMessage(payload)
+
+  if (type === 'slack') {
+    const webhookUrl = config.webhookUrl as string
+    if (!webhookUrl) return
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+    if (!res.ok) {
+      const body = await res.text()
+      throw new Error(`Slack webhook failed (${res.status}): ${body || res.statusText}`)
+    }
+    return
+  }
+
+  if (type === 'telegram') {
+    const botToken = config.botToken as string
+    const chatId = config.chatId as string
+    if (!botToken || !chatId) return
+    const url = `https://api.telegram.org/bot${botToken}/sendMessage`
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    })
+    const data = (await res.json()) as { ok?: boolean }
+    if (!res.ok || !data.ok) throw new Error(`Telegram API error (${res.status})`)
+    return
+  }
+
+  if (type === 'webhook') {
+    const url = config.url as string
+    if (!url) return
+    const method = ((config.method as string) ?? 'POST').toUpperCase()
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(config.headers as Record<string, string>),
+    }
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: JSON.stringify({ ...payload, message: text }),
+    })
+    if (!res.ok) {
+      const body = await res.text()
+      throw new Error(`Webhook failed (${res.status}): ${body || res.statusText}`)
+    }
+    return
+  }
 }

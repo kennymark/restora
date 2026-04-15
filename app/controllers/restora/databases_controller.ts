@@ -3,10 +3,12 @@ import encryption from '@adonisjs/core/services/encryption'
 import Backup from '#models/backup'
 import Database from '#models/database'
 import Destination from '#models/destination'
+import Notifier from '#models/notifier'
 import RestoreOperation from '#models/restore_operation'
 import { parsePostgresUrl } from '#utils/parse_postgres_url'
 import { PREDEFINED_SCHEDULES } from '#utils/schedules'
 import { createDatabaseValidator } from '#validators/database'
+import { updateDatabaseNotifiersValidator } from '#validators/database_notifiers'
 
 const VALID_TABS = ['backups', 'restores', 'settings'] as const
 type TabValue = (typeof VALID_TABS)[number]
@@ -24,7 +26,7 @@ export default class RestoraDatabasesController {
 
     const selectedDatabaseId =
       typeof databaseId === 'string' && databaseId.length > 0
-        ? databases.find((d) => d.id === databaseId)?.id ?? null
+        ? (databases.find((d) => d.id === databaseId)?.id ?? null)
         : null
 
     const payload: Record<string, unknown> = {
@@ -34,44 +36,49 @@ export default class RestoraDatabasesController {
     }
 
     if (selectedDatabaseId) {
-      const [backups, destinations, restores, lastBackups] = await Promise.all([
-        Backup.query()
-          .where('created_by_user_id', auth.user!.id)
-          .where('database_id', selectedDatabaseId)
-          .preload('database')
-          .preload('destination')
-          .orderBy('created_at', 'desc'),
-        Destination.query()
-          .where('created_by_user_id', auth.user!.id)
-          .orderBy('created_at', 'desc'),
-        RestoreOperation.query()
-          .where('created_by_user_id', auth.user!.id)
-          .where('destination_database_id', selectedDatabaseId)
-          .preload('destinationDatabase')
-          .preload('backup')
-          .orderBy('created_at', 'desc'),
-        Backup.query()
-          .where('created_by_user_id', auth.user!.id)
-          .where('database_id', selectedDatabaseId)
-          .where('status', 'completed')
-          .orderBy('executed_at', 'desc')
-          .limit(20)
-          .preload('database'),
-      ])
+      const [backups, destinations, restores, lastBackups, notifiers, selectedDatabase] =
+        await Promise.all([
+          Backup.query()
+            .where('created_by_user_id', auth.user!.id)
+            .where('database_id', selectedDatabaseId)
+            .preload('database')
+            .preload('destination')
+            .orderBy('created_at', 'desc'),
+          Destination.query()
+            .where('created_by_user_id', auth.user!.id)
+            .orderBy('created_at', 'desc'),
+          RestoreOperation.query()
+            .where('created_by_user_id', auth.user!.id)
+            .where('destination_database_id', selectedDatabaseId)
+            .preload('destinationDatabase')
+            .preload('backup')
+            .orderBy('created_at', 'desc'),
+          Backup.query()
+            .where('created_by_user_id', auth.user!.id)
+            .where('database_id', selectedDatabaseId)
+            .where('status', 'completed')
+            .orderBy('executed_at', 'desc')
+            .limit(20)
+            .preload('database'),
+          Notifier.query().where('created_by_user_id', auth.user!.id).orderBy('created_at', 'desc'),
+          Database.query()
+            .where('id', selectedDatabaseId)
+            .where('created_by_user_id', auth.user!.id)
+            .preload('notifiers')
+            .first(),
+        ])
 
       const totalBackups = backups.length
       const successfulBackups = backups.filter((b) => b.status === 'completed').length
       const latestBackupSize = lastBackups.length > 0 ? lastBackups[0].sizeBytes : null
-      
+
       const successfulDurations = backups
         .filter((b) => b.status === 'completed' && b.durationSeconds)
         .map((b) => b.durationSeconds!)
-      
+
       const avgDuration =
         successfulDurations.length > 0
-          ? Math.round(
-              successfulDurations.reduce((a, b) => a + b, 0) / successfulDurations.length
-            )
+          ? Math.round(successfulDurations.reduce((a, b) => a + b, 0) / successfulDurations.length)
           : null
 
       payload.stats = {
@@ -85,6 +92,8 @@ export default class RestoraDatabasesController {
       payload.predefinedSchedules = PREDEFINED_SCHEDULES
       payload.restores = restores
       payload.lastBackups = lastBackups
+      payload.notifiers = notifiers
+      payload.enabledNotifierIds = selectedDatabase?.notifiers?.map((n) => n.id) ?? []
     }
 
     return inertia.render('restora/databases', payload)
@@ -135,6 +144,27 @@ export default class RestoraDatabasesController {
     })
 
     return response.created({ data: { database } })
+  }
+
+  async updateNotifiers({ params, request, response, auth }: HttpContext) {
+    const database = await Database.query()
+      .where('id', params.id)
+      .where('created_by_user_id', auth.user!.id)
+      .firstOrFail()
+
+    const { notifierIds } = await request.validateUsing(updateDatabaseNotifiersValidator)
+    const ids = notifierIds ?? []
+
+    const validIds =
+      ids.length === 0
+        ? []
+        : (
+            await Notifier.query().where('created_by_user_id', auth.user!.id).whereIn('id', ids)
+          ).map((n) => n.id)
+
+    await database.related('notifiers').sync(validIds)
+
+    return response.ok({ data: { enabledNotifierIds: validIds } })
   }
 
   async destroy({ params, response, auth }: HttpContext) {

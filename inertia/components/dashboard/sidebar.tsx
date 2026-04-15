@@ -224,9 +224,10 @@ export function Sidebar({ children, fullHeight }: SidebarProps) {
   const SidebarContent = () => (
     <>
       {/* Logo/Header */}
-      <div className='flex h-14 items-center px-3 py-2 border-b border-border/40'>
+      <div className={cn('flex h-14 items-center px-3 py-2 border-b border-border/40')}>
 
-        <Link href='/' className='flex items-center gap-2'>
+        {/* hide when sidebar is closed or mobile */}
+        <Link href='/' className={cn('flex items-center gap-2', !isOpen && !isMobile && 'hidden')}>
           <img
             src='/logo.svg'
             alt='Restora'

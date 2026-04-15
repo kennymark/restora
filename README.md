@@ -88,15 +88,6 @@ See `.env.example`. Key options:
 - Drive: `DRIVE_DISK`
 - Database: `DB_CONNECTION`, `DB_*` for PostgreSQL
 
-## API Overview
-
-- **Auth**: `POST /api/v1/auth/login`, logout, forgot-password, reset-password, verify-email, 2FA endpoints
-- **User**: `GET/PUT /api/v1/user/profile`, password, avatar, settings, sessions (list/revoke), account delete, 2FA
-- **Teams**: `GET/POST /api/v1/teams`, `GET /api/v1/teams/:teamId/members`, `GET/POST /api/v1/teams/:teamId/invitations`
-- **Team invitations**: `POST /api/v1/team-invitations/accept`
-- **Notifications**: `GET/POST/DELETE /api/v1/notifications`
-- **Audits**: `GET /api/v1/audits`, `GET /api/v1/audits/recent`
-- **Contact**: `POST /api/v1/contact`
 
 API docs (Swagger): **GET /docs** (RapiDoc UI).
 

@@ -7,7 +7,6 @@ import { BaseModal } from '@/components/ui/base-modal'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/ui/simple-select'
-import { Switch } from '@/components/ui/switch'
 import type { ServerErrorResponse } from '@/lib/error'
 import { serverErrorResponder } from '@/lib/error'
 import api from '@/lib/http'
@@ -19,7 +18,6 @@ type CreateBackupValues = {
   schedulePreset: string
   customCron: string
   destinationId: string
-  webhookEnabled: boolean
   scheduleCron?: string
 }
 
@@ -28,7 +26,6 @@ const createBackupSchema = yup.object<CreateBackupValues>({
   schedulePreset: yup.string(),
   customCron: yup.string(),
   destinationId: yup.string().required('Select a destination'),
-  webhookEnabled: yup.boolean().required(),
 }).test({
   name: 'scheduleCron',
   message: 'Select a schedule or enter a custom cron',
@@ -66,7 +63,6 @@ export function CreateBackupModal({
       schedulePreset: '',
       customCron: '',
       destinationId: '',
-      webhookEnabled: true,
     },
     validationSchema: createBackupSchema,
     onSubmit: (values) => {
@@ -83,7 +79,6 @@ export function CreateBackupModal({
         destinationId: values.destinationId,
         type: values.type,
         scheduleCron,
-        webhookEnabled: values.webhookEnabled,
       })
     },
   })
@@ -94,7 +89,6 @@ export function CreateBackupModal({
       destinationId: string
       type: 'one_time' | 'scheduled'
       scheduleCron?: string
-      webhookEnabled: boolean
     }) => api.post<{ data: { backup: RawBackup } }>('/backups', payload),
     onSuccess: () => {
       toast.success('Backup created')
@@ -117,7 +111,7 @@ export function CreateBackupModal({
       open={open}
       onOpenChange={handleOpenChange}
       title='Create Backup'
-      description={`Backup for ${databaseLabel}. Select destination. Webhook notifications can be toggled.`}
+      description={`Backup for ${databaseLabel}. Select destination and schedule.`}
       primaryText='Create'
       secondaryText='Cancel'
       isLoading={createBackupMutation.isPending}
@@ -175,14 +169,6 @@ export function CreateBackupModal({
           {formik.touched.destinationId && formik.errors.destinationId && (
             <p className='text-sm text-destructive'>{formik.errors.destinationId}</p>
           )}
-        </div>
-        <div className='flex items-center justify-between'>
-          <Label htmlFor='webhook'>Webhook notifications</Label>
-          <Switch
-            id='webhook'
-            checked={formik.values.webhookEnabled}
-            onCheckedChange={(checked) => formik.setFieldValue('webhookEnabled', checked)}
-          />
         </div>
       </form>
     </BaseModal>

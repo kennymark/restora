@@ -69,10 +69,17 @@ function createJob(name: string) {
             queueOptions,
             handler: async (jobs) => {
               for (const job of jobs) {
-                const data = definition.inputSchema
-                  ? await vine.validate({ schema: definition.inputSchema, data: job.data })
-                  : (job.data as object)
-                await definition.workHandler?.({ ...data, id: job.id })
+                logger.info({ jobId: job.id, queue: definition.name }, 'job started')
+                try {
+                  const data = definition.inputSchema
+                    ? await vine.validate({ schema: definition.inputSchema, data: job.data })
+                    : (job.data as object)
+                  await definition.workHandler?.({ ...data, id: job.id })
+                  logger.info({ jobId: job.id, queue: definition.name }, 'job finished')
+                } catch (err) {
+                  logger.error({ err, jobId: job.id, queue: definition.name }, 'job failed')
+                  throw err
+                }
               }
             },
           })

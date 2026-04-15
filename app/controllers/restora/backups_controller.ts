@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import logger from '@adonisjs/core/services/logger'
 import { runBackupJob } from '#boss/jobs/run_backup'
 import Backup from '#models/backup'
 import Database from '#models/database'
@@ -31,8 +32,10 @@ export default class RestoraBackupsController {
   }
 
   async store({ request, response, auth }: HttpContext) {
-    const { databaseId, destinationId, type, scheduleCron, webhookEnabled } =
+    const { databaseId, destinationId, type: typeParam, scheduleCron, webhookEnabled } =
       await request.validateUsing(createBackupValidator)
+
+    const type = typeParam ?? 'one_time'
 
     const backup = await Backup.create({
       databaseId,
@@ -44,7 +47,12 @@ export default class RestoraBackupsController {
       createdByUserId: auth.user!.id,
     })
 
+    logger.info({ backupId: backup.id, databaseId, type }, 'Backup created, scheduling run-backup job')
     await runBackupJob.schedule({ backupId: backup.id })
+
+    if (type === 'scheduled' && scheduleCron) {
+      await runBackupJob.scheduleCron(scheduleCron, { backupId: backup.id })
+    }
 
     return response.created({ data: { backup } })
   }

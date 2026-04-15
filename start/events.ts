@@ -12,6 +12,7 @@ emitter.on('db:connection:connect', (connectionName) => {
 
 emitter.on('db:connection:disconnect', (connectionName) => {
   console.log(`Database connection "${connectionName.clientName}" has been closed.`)
+  process.exit(1)
 })
 
 emitter.on('http:request_completed', (event) => {
