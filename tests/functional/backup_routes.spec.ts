@@ -27,7 +27,7 @@ test.group('Backup app routes', (group) => {
     response.assertRedirectsTo('/login')
   })
 
-  test('GET /backups returns 200 when authenticated', async ({ client, assert }) => {
+  test('GET /backups redirects to /databases when authenticated', async ({ client }) => {
     const user = await User.create({
       fullName: 'Test',
       email: 'restora-backups@example.com',
@@ -40,17 +40,11 @@ test.group('Backup app routes', (group) => {
       .json({ email: user.email, password: 'password123' })
       .withCsrfToken()
 
-    const response = await client.get('/backups').header('X-Inertia', 'true')
-    response.assertStatus(200)
-    const body = response.body()
-    assert.property(body, 'page')
-    assert.equal(body.page?.component, 'restora/backups')
-    assert.property(body.page?.props, 'backups')
-    assert.property(body.page?.props, 'databases')
-    assert.property(body.page?.props, 'destinations')
+    const response = await client.get('/backups')
+    response.assertRedirectsTo('/databases')
   })
 
-  test('GET /restore returns 200 when authenticated', async ({ client, assert }) => {
+  test('GET /restore redirects to /databases when authenticated', async ({ client }) => {
     const user = await User.create({
       fullName: 'Test',
       email: 'restora-restore@example.com',
@@ -63,13 +57,8 @@ test.group('Backup app routes', (group) => {
       .json({ email: user.email, password: 'password123' })
       .withCsrfToken()
 
-    const response = await client.get('/restore').header('X-Inertia', 'true')
-    response.assertStatus(200)
-    const body = response.body()
-    assert.property(body, 'page')
-    assert.equal(body.page?.component, 'restora/restore')
-    assert.property(body.page?.props, 'restores')
-    assert.property(body.page?.props, 'lastBackups')
+    const response = await client.get('/restore')
+    response.assertRedirectsTo('/databases')
   })
 
   test('GET /databases returns 200 when authenticated', async ({ client, assert }) => {
