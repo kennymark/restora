@@ -1,0 +1,12 @@
+# Runs on kenrunner
+jobs:
+  check:
+    services: [postgres]
+    cache:
+      key: package-lock.json
+      paths: [~/.npm]
+    steps:
+      - npm ci --prefer-offline --no-audit --no-fund
+      - npm run typecheck
+      - createdb -h localhost -U postgres app
+      - node ace test unit
