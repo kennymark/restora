@@ -9,7 +9,7 @@ test.group('Workspaces e2e', (group) => {
   })
 
   test('login redirects to workspace onboarding when user has no workspace', async ({ visit }) => {
-    const email = faker.internet.email({ domain: 'example.com' })
+    const email = faker.internet.email({ provider: 'example.com' })
     await User.create({
       fullName: 'No Workspace User',
       email: email,
@@ -29,7 +29,7 @@ test.group('Workspaces e2e', (group) => {
   })
 
   test('authenticated user can create and switch workspaces', async ({ visit }) => {
-    const email = faker.internet.email({ domain: 'example.com' })
+    const email = faker.internet.email({ provider: 'example.com' })
     await User.create({
       fullName: 'Workspace Owner',
       email,

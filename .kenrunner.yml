@@ -1,12 +1,26 @@
 # Runs on kenrunner
 jobs:
-  check:
-    services: [postgres]
+  typecheck:
     cache:
       key: package-lock.json
       paths: [~/.npm]
     steps:
       - npm ci --prefer-offline --no-audit --no-fund
       - npm run typecheck
+  test:
+    services: [postgres]
+    env: # stand-ins: nothing here reaches a real service
+      APP_KEY: only-for-tests-only-for-tests-only
+      APP_URL: http://localhost:3333
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      SMTP_USERNAME: test
+      SMTP_PASSWORD: test
+      QUEUE_DRIVER: sync
+    cache:
+      key: package-lock.json
+      paths: [~/.npm]
+    steps:
+      - npm ci --prefer-offline --no-audit --no-fund
       - createdb -h localhost -U postgres app
       - node ace test unit

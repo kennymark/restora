@@ -3,6 +3,7 @@ import app from '@adonisjs/core/services/app'
 import type { Config } from '@japa/runner/types'
 import { pluginAdonisJS } from '@japa/plugin-adonisjs'
 import { apiClient } from '@japa/api-client'
+import { browserClient } from '@japa/browser-client'
 import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
 import { shieldApiClient } from '@adonisjs/shield/plugins/api_client'
 import { authApiClient } from '@adonisjs/auth/plugins/api_client'
@@ -25,6 +26,9 @@ export const plugins: Config['plugins'] = [
   authApiClient(app),
   apiClient({
     baseURL: `http://${env.get('HOST')}:${env.get('PORT')}`,
+  }),
+  browserClient({
+    runInSuites: ['e2e'],
   }),
 ]
 
